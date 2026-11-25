@@ -1,0 +1,72 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useState } from 'react';
+import { api } from '@/lib/api/client';
+import { useT } from '@/lib/i18n/client';
+import { pick } from '@/lib/i18n/pick';
+import { SearchIcon } from '@/components/ui/icons';
+
+interface Suggestion {
+  skillId: number;
+  nameEn: string;
+  nameHi: string;
+}
+
+/** Search box with live suggestions (Hindi / English / Hinglish → one skill). */
+export function SearchBox() {
+  const { t, lang } = useT();
+  const router = useRouter();
+  const listId = useId();
+  const [q, setQ] = useState('');
+  const [items, setItems] = useState<Suggestion[]>([]);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) return setItems([]);
+    const timer = setTimeout(() => {
+      api<Suggestion[]>(`/skills/suggest?q=${encodeURIComponent(term)}`).then(setItems).catch(() => setItems([]));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const go = (skillId?: number) => router.push(skillId ? `/search?skillId=${skillId}` : `/search?q=${encodeURIComponent(q.trim())}`);
+
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim()) go(items[0]?.skillId);
+      }}
+      className="relative"
+    >
+      <label className="flex h-14 items-center gap-3 rounded-2xl border border-stone-300 bg-white px-4 focus-within:border-brand-600">
+        <SearchIcon className="h-5 w-5 text-muted" />
+        <span className="sr-only">{t('home.searchPlaceholder')}</span>
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('home.searchPlaceholder')}
+          role="combobox"
+          aria-expanded={items.length > 0}
+          aria-controls={listId}
+          autoComplete="off"
+          className="h-full flex-1 bg-transparent text-base outline-none"
+        />
+      </label>
+      {items.length > 0 && (
+        <ul id={listId} role="listbox" className="absolute inset-x-0 top-16 z-10 overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+          {items.map((s) => (
+            <li key={s.skillId} role="option" aria-selected={false}>
+              <button type="button" onClick={() => go(s.skillId)} className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-brand-50">
+                <span className="font-semibold">{pick(lang, s)}</span>
+                <span className="text-sm text-muted">{lang === 'hi' ? s.nameEn : s.nameHi}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
+}

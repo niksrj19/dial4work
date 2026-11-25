@@ -1,0 +1,154 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Alert, Button, Card } from '@/components/ui';
+import { api, authApi } from '@/lib/api/client';
+import type { Role } from '@/lib/auth/roles';
+import { useAction } from '@/lib/hooks/useAction';
+import { useSwitchLang, useT } from '@/lib/i18n/client';
+import type { DictKey } from '@/lib/i18n/dictionaries';
+import { LinkPhoneForm } from '../auth/LinkPhoneForm';
+import type { Consent } from '../types';
+
+export function ConsentToggles({ initial, isWorker }: { initial: Consent[]; isWorker: boolean }) {
+  const { t } = useT();
+  const [consents, setConsents] = useState(initial);
+  const shown = consents.filter((c) => isWorker || (c.purpose !== 'show_phone' && c.purpose !== 'show_photo'));
+  const save = useAction(async (purpose: Consent['purpose'], granted: boolean) => {
+    setConsents(await api<Consent[]>('/me/consents', { method: 'PUT', body: { consents: [{ purpose, granted }] } }));
+  });
+  return (
+    <Card className="flex flex-col divide-y divide-line p-0">
+      {shown.map((c) => (
+        <label key={c.purpose} className="flex min-h-14 items-center justify-between gap-3 px-4">
+          <span className="text-[15px]">{t(`account.consent.${c.purpose}` as DictKey)}</span>
+          <input type="checkbox" role="switch" checked={c.granted} disabled={save.pending} onChange={(e) => save.run(c.purpose, e.target.checked)} className="h-6 w-6 accent-brand-600" />
+        </label>
+      ))}
+      {save.error && <div className="p-3"><Alert>{save.error}</Alert></div>}
+    </Card>
+  );
+}
+
+export function LanguageRow() {
+  const { t } = useT();
+  const switchLang = useSwitchLang();
+  return (
+    <Card className="flex items-center justify-between">
+      <span className="font-semibold">{t('account.language')}</span>
+      <Button variant="secondary" onClick={switchLang}>{t('lang.switch')}</Button>
+    </Card>
+  );
+}
+
+/** Lets a customer also become a worker (or the other way round) without a new account. */
+export function AddRoleButton({ roles, hasPhone = true }: { roles: Role[]; hasPhone?: boolean }) {
+  const { t } = useT();
+  const router = useRouter();
+  const role: 'worker' | 'customer' | null = !roles.includes('worker') ? 'worker' : !roles.includes('customer') ? 'customer' : null;
+  const add = useAction(async () => {
+    await api('/me/roles', { method: 'POST', body: { role } });
+    await authApi('/refresh');
+    router.push(role === 'worker' ? '/worker/onboarding' : '/');
+    router.refresh();
+  });
+  if (!role) return null;
+  if (role === 'worker' && !hasPhone) return null; // the "add your mobile number" card above comes first
+  return (
+    <>
+      <Button variant="secondary" full disabled={add.pending} onClick={() => add.run()}>
+        {role === 'worker' ? t('account.becomeWorker') : t('account.becomeCustomer')}
+      </Button>
+      {add.error && <Alert>{add.error}</Alert>}
+    </>
+  );
+}
+
+export function LogoutButton() {
+  const { t } = useT();
+  const router = useRouter();
+  const logout = useAction(async () => {
+    await authApi('/logout');
+    router.replace('/');
+    router.refresh();
+  });
+  return (
+    <Button variant="ghost" full disabled={logout.pending} onClick={() => logout.run()}>
+      {t('common.logout')}
+    </Button>
+  );
+}
+
+/** Optional email for rating requests and new-rating alerts. Empty + save removes it. */
+export function EmailRow({ initial }: { initial: string | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [email, setEmail] = useState(initial ?? '');
+  const [saved, setSaved] = useState<string | null>(null);
+  const save = useAction(async (value: string) => {
+    await api('/me', { method: 'PATCH', body: { email: value } });
+    setSaved(value ? t('email.saved') : t('email.removed'));
+    router.refresh();
+  });
+  return (
+    <Card>
+      <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); save.run(email.trim()); }}>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[15px] font-semibold">{t('email.label')}</span>
+          <span className="text-sm text-muted">{t('email.hint')}</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setSaved(null); }}
+            autoComplete="email"
+            inputMode="email"
+            placeholder="name@gmail.com"
+            className="h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-none focus:border-brand-600"
+          />
+        </label>
+        {save.error && <Alert>{save.error}</Alert>}
+        {saved && <Alert tone="success">{saved}</Alert>}
+        <div className="flex gap-2">
+          <Button type="submit" disabled={save.pending || email.trim() === (initial ?? '')}>{t('common.save')}</Button>
+          {initial && (
+            <Button type="button" variant="ghost" disabled={save.pending} onClick={() => { setEmail(''); save.run(''); }}>
+              {t('email.remove')}
+            </Button>
+          )}
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+/**
+ * Mobile number card: verify it once (Google sign-in accounts), or change it later.
+ * A verified number is never asked again until the person changes it.
+ */
+export function AddPhoneCard({ isWorker, phone }: { isWorker: boolean; phone?: string | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [done, setDone] = useState(false);
+  const [changing, setChanging] = useState(false);
+  if (done) return <Alert tone="success">{t('phone.done')}</Alert>;
+  if (phone && !changing) {
+    return (
+      <Card className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[15px] font-semibold">{t('login.phone')}</p>
+          <p className="text-sm text-muted">{phone} · ✔ {t('phone.verified')}</p>
+        </div>
+        <Button variant="secondary" onClick={() => setChanging(true)}>{t('phone.change')}</Button>
+      </Card>
+    );
+  }
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-semibold">{changing ? t('phone.changeTitle') : t('phone.title')}</h2>
+      <p className="text-sm text-muted">{isWorker ? t('phone.why') : t('phone.whyCustomer')}</p>
+      <LinkPhoneForm onDone={() => { setDone(true); router.refresh(); }} />
+      <p className="text-xs text-muted">{t('phone.once')}</p>
+    </Card>
+  );
+}

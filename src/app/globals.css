@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (same look as the design canvas): warm off-white ground, deep orange for
+ * primary actions. System font stack — Android/iOS ship Noto Sans Devanagari / Kohinoor,
+ * so Hindi renders without downloading web fonts (faster on slow networks).
+ */
+@theme {
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-200: #fed7aa;
+  --color-brand-600: #c2410c;
+  --color-brand-700: #9a3412;
+  --color-ground: #f7f5f0;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #e7e5e4;
+  --color-series-calls: #257de0; /* 2nd chart series, validated against brand-600 for colour-blind separation */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Noto Sans', 'Kohinoor Devanagari', sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Bigger, clearer focus ring for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

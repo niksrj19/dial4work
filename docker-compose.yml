@@ -1,0 +1,25 @@
+# Runs the web app next to the API stack.
+# Folder layout expected:
+#   ./skills-marketplace-api   (has its own docker-compose.yml with db + api)
+#   ./skills-marketplace-web   (this folder)
+#
+# Start everything together from this folder:
+#   docker compose -f ../skills-marketplace-api/docker-compose.yml -f docker-compose.yml up --build
+services:
+  web:
+    build:
+      context: ../skills-marketplace-web
+      args:
+        NEXT_PUBLIC_MEDIA_HOST: ${NEXT_PUBLIC_MEDIA_HOST:-}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+    environment:
+      BACKEND_URL: http://api:3000/api/v1
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3001}
+      ACCESS_TOKEN_TTL_MIN: 15
+      REFRESH_TOKEN_TTL_DAYS: 90
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+    restart: unless-stopped
