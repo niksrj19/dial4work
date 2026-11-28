@@ -20,9 +20,13 @@ interface RazorpayStatus {
 const EDITABLE: (keyof Settings)[] = ['reveal_daily_limit', 'default_search_radius_km', 'lead_followup_hours', 'rating_prior_weight'];
 
 export default async function AdminSettingsPage() {
-  const [{ t }, session, settings] = await Promise.all([getT(), getSession(), serverApi<Settings>('/admin/settings')]);
+  const session = await getSession(); // reads the cookie only
   const isSuper = !!session?.roles.includes('super_admin');
-  const razorpay = isSuper ? await serverApi<RazorpayStatus>('/admin/integrations/razorpay') : null;
+  const [{ t }, settings, razorpay] = await Promise.all([
+    getT(),
+    serverApi<Settings>('/admin/settings'),
+    isSuper ? serverApi<RazorpayStatus>('/admin/integrations/razorpay') : Promise.resolve(null),
+  ]);
   const keysReady = razorpay?.[settings.payments_mode].configured;
 
   return (
