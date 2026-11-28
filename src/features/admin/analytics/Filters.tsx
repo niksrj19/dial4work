@@ -1,27 +1,17 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
 import { Chip, Select } from '@/components/ui';
+import { useUrlState } from '@/lib/hooks/useApi';
 import { useT } from '@/lib/i18n/client';
 import { pick } from '@/lib/i18n/pick';
 
 import { PERIODS } from './periods';
 
 /** One row of filters above every chart; state lives in the URL so views are shareable. */
-export function Filters({ days, cityId, cities, updatedAt }: { days: number; cityId?: number; cities: { cityId: number; nameEn: string; nameHi: string }[]; updatedAt: string }) {
+export function Filters({ days, cityId, cities, updatedAt, pending }: { days: number; cityId?: number; cities: { cityId: number; nameEn: string; nameHi: string }[]; updatedAt: string; pending?: boolean }) {
   const { t, lang } = useT();
-  const router = useRouter();
-  const path = usePathname();
-  const params = useSearchParams();
-  const [pending, start] = useTransition();
-
-  const set = (key: string, value?: string) => {
-    const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    start(() => router.push(`${path}?${next}`, { scroll: false }));
-  };
+  const url = useUrlState();
+  const set = (key: string, value?: string) => url.set({ [key]: value });
   const label = { 1: t('an.today'), 7: t('an.days7'), 30: t('an.days30'), 90: t('an.days90') } as const;
   const time = new Date(updatedAt).toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 

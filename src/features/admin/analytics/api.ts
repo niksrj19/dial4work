@@ -1,8 +1,4 @@
-import 'server-only';
-import { serverApi } from '@/lib/api/server';
-
-/** Admin analytics are personal-ish and change every few minutes: never cached by Next. */
-const get = <T,>(path: string, qs: string) => serverApi<T>(`/admin/analytics/${path}${qs}`, { cache: 'no-store' });
+/** Shapes of the admin analytics API. The page loads them in the browser (AnalyticsAdmin). */
 
 export interface Range {
   from: string;
@@ -130,24 +126,19 @@ export interface Funnel {
   steps: { name: string; count: number; conversionFromPrevious: number | null }[];
 }
 
-/** Everything the dashboard needs, fetched in parallel. */
-export async function getDashboard(f: { from: string; to: string; cityId?: number }) {
-  const p = new URLSearchParams({ from: f.from, to: f.to });
-  if (f.cityId) p.set('cityId', String(f.cityId));
-  const qs = `?${p}`;
-  const all = `?${new URLSearchParams({ from: f.from, to: f.to })}`; // city list ignores the city filter
-  const [summary, trend, skills, workers, cities, areas, demand, terms, hours, funnel] = await Promise.all([
-    get<Summary>('summary', qs),
-    get<Range & { items: TrendDay[] }>('trend', qs),
-    get<Range & { items: SkillRow[]; categories: CategoryRow[] }>('skills', qs),
-    get<Range & { items: TopWorker[] }>('top-workers', `${qs}&limit=10`),
-    get<Range & { items: CityRow[] }>('cities', all),
-    get<Range & { items: AreaRow[] }>('areas', qs),
-    get<{ items: DemandGap[] }>('area-demand', qs),
-    get<{ items: Term[] }>('search-terms', `${qs}&zeroOnly=true`),
-    get<Range & { items: Hour[] }>('peak-hours', qs),
-    get<Funnel>('funnel', qs),
-  ]);
-  return { summary, trend: trend.items, skills: skills.items, categories: skills.categories, workers: workers.items, cities: cities.items, areas: areas.items, demand: demand.items, terms: terms.items, hours: hours.items, funnel: funnel.steps };
+/** GET /admin/analytics/dashboard — every section in one response (cached 5 min by the API). */
+export interface Dashboard {
+  summary: Summary;
+  trend: TrendDay[];
+  skills: SkillRow[];
+  categories: CategoryRow[];
+  workers: TopWorker[];
+  cities: CityRow[];
+  areas: AreaRow[];
+  demand: DemandGap[];
+  terms: Term[];
+  hours: Hour[];
+  funnel: Funnel['steps'];
+  /** When the API computed these numbers. */
+  cachedAt: string;
 }
-export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;

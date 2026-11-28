@@ -7,13 +7,17 @@ import { api } from '@/lib/api/client';
 import { useAction } from '@/lib/hooks/useAction';
 import { useT } from '@/lib/i18n/client';
 
-/** Generic "call this endpoint, then refresh the page" button for admin actions. */
-export function ActionButton({ path, method = 'POST', body, label, variant = 'secondary', confirmText }: { path: string; method?: string; body?: unknown; label: string; variant?: 'primary' | 'secondary' | 'danger' | 'success'; confirmText?: string }) {
+/**
+ * Generic "call this endpoint, then refresh" button for admin actions. Client-rendered pages pass
+ * onDone to reload their own data; otherwise the server-rendered page is refreshed.
+ */
+export function ActionButton({ path, method = 'POST', body, label, variant = 'secondary', confirmText, onDone }: { path: string; method?: string; body?: unknown; label: string; variant?: 'primary' | 'secondary' | 'danger' | 'success'; confirmText?: string; onDone?: () => void }) {
   const router = useRouter();
   const action = useAction(async () => {
     if (confirmText && !window.confirm(confirmText)) return;
     await api(path, { method, body });
-    router.refresh();
+    if (onDone) onDone();
+    else router.refresh();
   });
   return (
     <span className="inline-flex flex-col gap-1">
@@ -47,7 +51,7 @@ export function SettingRow({ settingKey, value }: { settingKey: string; value: n
   );
 }
 
-export function CreateCodeForm() {
+export function CreateCodeForm({ onDone }: { onDone?: () => void } = {}) {
   const { t } = useT();
   const router = useRouter();
   const [code, setCode] = useState('');
@@ -58,7 +62,8 @@ export function CreateCodeForm() {
     await api('/admin/referral-codes', { method: 'POST', body: { code, type, channel, ...(label && { label }) } });
     setCode('');
     setLabel('');
-    router.refresh();
+    if (onDone) onDone();
+    else router.refresh();
   });
   return (
     <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create.run(); }}>
