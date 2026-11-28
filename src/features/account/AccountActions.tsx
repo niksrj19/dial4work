@@ -122,6 +122,60 @@ export function EmailRow({ initial }: { initial: string | null }) {
   );
 }
 
+/** National 10 digits of a +91 number, for the input box. */
+const national = (phone: string | null | undefined) => (phone ?? '').replace(/^\+91/, '');
+
+/**
+ * Mobile number while phone verification is switched off: typed in and saved, no OTP.
+ * (When verification is turned on, AddPhoneCard below takes over.)
+ */
+export function TypedPhoneCard({ isWorker, initial }: { isWorker: boolean; initial: string | null }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [phone, setPhone] = useState(national(initial));
+  const [saved, setSaved] = useState(false);
+  const save = useAction(async () => {
+    await api('/me', { method: 'PATCH', body: { phone } });
+    setSaved(true);
+    router.refresh();
+  });
+  return (
+    <Card>
+      <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); save.run(); }}>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-[15px] font-semibold">{t('login.phone')}</span>
+          <span className="text-sm text-muted">{isWorker ? t('phone.typedWhyWorker') : t('phone.typedWhyCustomer')}</span>
+          <PhoneInput value={phone} onChange={(v) => { setPhone(v); setSaved(false); }} />
+        </label>
+        {save.error && <Alert>{save.error}</Alert>}
+        {saved && <Alert tone="success">{t('phone.saved')}</Alert>}
+        <div>
+          <Button type="submit" disabled={save.pending || phone.length !== 10 || phone === national(initial)}>{t('common.save')}</Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+/** +91 box with a 10-digit field. */
+export function PhoneInput({ value, onChange }: { value: string; onChange: (digits: string) => void }) {
+  const { t } = useT();
+  return (
+    <div className="flex h-14 items-center gap-3 rounded-xl border border-stone-300 bg-white px-4 focus-within:border-brand-600">
+      <span className="font-semibold text-muted">+91</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
+        inputMode="numeric"
+        autoComplete="tel-national"
+        placeholder="98290 41234"
+        className="h-full flex-1 bg-transparent text-lg tracking-wider outline-none"
+        aria-label={t('login.phone')}
+      />
+    </div>
+  );
+}
+
 /**
  * Mobile number card: verify it once (Google sign-in accounts), or change it later.
  * A verified number is never asked again until the person changes it.

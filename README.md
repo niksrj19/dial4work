@@ -26,7 +26,11 @@ For local testing with many accounts, turn on the developer phone login: `NEXT_P
 | `npm run smoke` | End-to-end flow through the real app and API: worker signup → listed → customer search → reveal → outcome → review → refresh/logout → admin. Dev only, never against production. |
 | `npm run icons` | Regenerate PWA icons |
 
-### Docker
+### Deploying
+
+Production runs on **Vercel** (Vercel's GitHub integration deploys `main`; pull requests get preview URLs). GitHub Actions (`.github/workflows/ci-cd.yml`) runs type-check, unit tests and the production build on every push. The Vercel settings, environment variables and the API server setup are in the API repo: `deploy/README.md` (section 4). The Dockerfile stays for local or self-hosted use.
+
+### Docker (local)
 
 ```bash
 # from skills-marketplace-web/, with skills-marketplace-api/ next to it
@@ -44,6 +48,7 @@ The image uses Next's `standalone` output, runs as a non-root user and needs no 
 | `ACCESS_TOKEN_TTL_MIN` | `15` | Must match the API |
 | `REFRESH_TOKEN_TTL_DAYS` | `90` | Must match the API |
 | `NEXT_PUBLIC_MEDIA_HOST` | `media.example.com` | R2 public host for worker photos (build time) |
+| `INTERNAL_API_SECRET` | long random string | Same value as the API's `INTERNAL_API_SECRET`: lets the API trust the visitor IP the web app passes on (per-person rate limits) |
 | `NEXT_PUBLIC_PHONE_LOGIN` | `false` | Developer phone-OTP login on the login screen (local testing only) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `123…apps.googleusercontent.com` | Google sign-in button (build time). Same value as the API's `GOOGLE_CLIENT_ID`. Empty = no button |
 | `REVALIDATE_SECRET` | long random string | Optional. Enables `POST /api/revalidate` (header `x-revalidate-secret`) to clear cached categories, locations and agreement right away. Disabled when empty. |
