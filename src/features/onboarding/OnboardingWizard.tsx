@@ -10,6 +10,8 @@ import { useAction } from '@/lib/hooks/useAction';
 import { useT } from '@/lib/i18n/client';
 import type { DictKey } from '@/lib/i18n/dictionaries';
 import { pick } from '@/lib/i18n/pick';
+import { PhoneInput } from '../account/AccountActions';
+import { LinkPhoneForm } from '../auth/LinkPhoneForm';
 import { LocationPicker } from '../search/LocationPicker';
 import type { Agreement, Category, Me, Place, WorkerProfile } from '../types';
 import { uploadProfilePhoto } from './photo-upload';
@@ -20,7 +22,7 @@ const TOTAL = 5;
 
 /** Opens on the first step that is still missing, so a worker can stop and continue later. */
 function firstOpenStep(me: Me, p: WorkerProfile): number {
-  if (!me.name) return 1;
+  if (!me.name || !p.checklist.phoneVerified) return 1;
   if (!p.checklist.hasSkills) return 2;
   if (!p.checklist.hasExperience) return 3;
   if (!p.checklist.hasArea) return 4;
@@ -36,6 +38,9 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
   const [step, setStep] = useState(() => firstOpenStep(props.me, props.profile));
 
   const [name, setName] = useState(me.name ?? '');
+  // While phone verification is off the worker types their number here (no OTP).
+  const askPhone = !me.phoneVerificationRequired;
+  const [phone, setPhone] = useState((me.phone ?? '').replace(/^\+91/, ''));
   const allSkills = props.categories.flatMap((c) => c.skills ?? []);
   const [skillIds, setSkillIds] = useState<number[]>(profile.skills.map((s) => s.id));
   const [band, setBand] = useState(profile.experienceBand ?? '');
@@ -111,8 +116,30 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
           <Field label={t('role.name')}>
             <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </Field>
+          {askPhone && (
+            <Field label={t('login.phone')} hint={t('onb.phoneHint')}>
+              <PhoneInput value={phone} onChange={setPhone} />
+            </Field>
+          )}
+          {!askPhone && !profile.checklist.phoneVerified && (
+            // Verification switched on later: a number typed in earlier must be confirmed once.
+            <Card className="flex flex-col gap-3">
+              <p className="text-sm text-muted">{t('phone.why')}</p>
+              <LinkPhoneForm
+                onDone={({ user }) => {
+                  setMe({ ...me, phone: user.phone, phoneVerified: true });
+                  setProfile({ ...profile, checklist: { ...profile.checklist, phoneVerified: true } });
+                }}
+              />
+            </Card>
+          )}
           {save.error && <Alert>{save.error}</Alert>}
-          <Button size="lg" full disabled={name.trim().length < 2 || save.pending} onClick={() => save.run(async () => setMe(await api<Me>('/me', { method: 'PATCH', body: { name: name.trim() } })))}>
+          <Button
+            size="lg"
+            full
+            disabled={name.trim().length < 2 || (askPhone ? phone.length !== 10 : !profile.checklist.phoneVerified) || save.pending}
+            onClick={() => save.run(async () => setMe(await api<Me>('/me', { method: 'PATCH', body: askPhone ? { name: name.trim(), phone } : { name: name.trim() } })))}
+          >
             {t('common.next')}
           </Button>
         </section>

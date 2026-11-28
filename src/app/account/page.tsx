@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { AppShell } from '@/components/layout/AppShell';
 import { Avatar, Card } from '@/components/ui';
-import { AddPhoneCard, AddRoleButton, ConsentToggles, EmailRow, LanguageRow, LogoutButton } from '@/features/account/AccountActions';
+import { AddPhoneCard, AddRoleButton, TypedPhoneCard, ConsentToggles, EmailRow, LanguageRow, LogoutButton } from '@/features/account/AccountActions';
 import type { Consent, Me } from '@/features/types';
 import { serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
@@ -18,7 +18,11 @@ export default async function AccountPage() {
             <p className="text-sm text-muted">{[me.phone, me.email].filter(Boolean).join(' · ')}</p>
           </div>
         </Card>
-        <AddPhoneCard isWorker={me.roles.includes('worker')} phone={me.phoneVerified ? me.phone : null} />
+        {me.phoneVerificationRequired ? (
+          <AddPhoneCard isWorker={me.roles.includes('worker')} phone={me.phoneVerified ? me.phone : null} />
+        ) : (
+          <TypedPhoneCard isWorker={me.roles.includes('worker')} initial={me.phone} />
+        )}
         <EmailRow initial={me.email} />
         <LanguageRow />
         <Link href="/notifications" className="flex items-center justify-between rounded-2xl border border-line bg-white p-4 font-semibold">
@@ -26,7 +30,7 @@ export default async function AccountPage() {
         </Link>
         <h2 className="mt-2 font-semibold">{t('account.privacy')}</h2>
         <ConsentToggles initial={consents} isWorker={me.roles.includes('worker')} />
-        <AddRoleButton roles={me.roles} hasPhone={me.phoneVerified} />
+        <AddRoleButton roles={me.roles} hasPhone={me.phoneVerified || !me.phoneVerificationRequired} />
         <LogoutButton />
       </div>
     </AppShell>

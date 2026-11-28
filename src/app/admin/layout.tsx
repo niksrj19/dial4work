@@ -11,6 +11,8 @@ const TABS: { href: string; label: DictKey; ops?: boolean }[] = [
   { href: '/admin/moderation', label: 'admin.moderation', ops: true },
   { href: '/admin/users', label: 'admin.users' },
   { href: '/admin/referrals', label: 'admin.referrals' },
+  { href: '/admin/catalog', label: 'admin.catalog', ops: true },
+  { href: '/admin/locations', label: 'admin.locations', ops: true },
   { href: '/admin/settings', label: 'admin.settings', ops: true },
 ];
 

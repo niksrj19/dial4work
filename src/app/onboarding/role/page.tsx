@@ -14,7 +14,7 @@ export default async function ChooseRolePage({ searchParams }: { searchParams: P
     <AppShell nav={false}>
       <div className="mx-auto max-w-md">
         <h1 className="mb-5 text-2xl font-bold">{t('role.title')}</h1>
-        <ChooseRole initialName={me.name ?? ''} next={sp.next} refCode={sp.ref} hasPhone={me.phoneVerified} />
+        <ChooseRole initialName={me.name ?? ''} next={sp.next} refCode={sp.ref} hasPhone={me.phoneVerified || !me.phoneVerificationRequired} />
       </div>
     </AppShell>
   );

@@ -6,11 +6,17 @@ export interface Me {
   name: string | null;
   phone: string | null;
   phoneVerified: boolean;
+  /** Backend switch (PHONE_VERIFICATION_ENABLED). false = people just type their number, no WhatsApp OTP. */
+  phoneVerificationRequired: boolean;
   email: string | null;
   photoUrl: string | null;
   roles: Role[];
   preferredLanguage: 'hi' | 'en';
 }
+
+/** Has a number we can use: verified, or simply entered while verification is switched off. */
+export const hasUsablePhone = (me: Pick<Me, 'phone' | 'phoneVerified' | 'phoneVerificationRequired'>) =>
+  !!me.phone && (me.phoneVerified || !me.phoneVerificationRequired);
 
 export interface Skill {
   id: number;

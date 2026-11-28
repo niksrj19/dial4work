@@ -7,4 +7,6 @@ export const env = {
   refreshTtlSec: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 90) * 86_400,
   appOrigin: process.env.APP_ORIGIN ?? 'http://localhost:3001',
   isProd: process.env.NODE_ENV === 'production',
+  /** Shared with the API (INTERNAL_API_SECRET): lets the API trust the visitor IP we pass on. */
+  internalApiSecret: process.env.INTERNAL_API_SECRET ?? '',
 };

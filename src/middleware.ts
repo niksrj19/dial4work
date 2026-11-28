@@ -20,7 +20,7 @@ export async function middleware(req: NextRequest) {
   let rotated: { accessToken: string; refreshToken: string } | null = null;
 
   if ((!claims || isExpiring(claims)) && refreshToken) {
-    rotated = await refresh(refreshToken);
+    rotated = await refresh(refreshToken, req);
     if (rotated) {
       accessToken = rotated.accessToken;
       claims = decodeAccessToken(accessToken);
@@ -59,11 +59,14 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-async function refresh(refreshToken: string) {
+async function refresh(refreshToken: string, req: NextRequest) {
+  const ip = req.headers.get('x-real-ip')?.trim() || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  const ua = req.headers.get('user-agent');
+  const secret = process.env.INTERNAL_API_SECRET ?? '';
   try {
     const res = await fetch(`${BACKEND_URL}/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(ip && secret && { 'X-Client-IP': ip, 'X-Internal-Secret': secret }), ...(ua && { 'User-Agent': ua.slice(0, 300) }) },
       body: JSON.stringify({ refreshToken }),
       cache: 'no-store',
     });
