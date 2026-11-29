@@ -8,6 +8,11 @@ export interface Me {
   phoneVerified: boolean;
   /** Backend switch (PHONE_VERIFICATION_ENABLED). false = people just type their number, no WhatsApp OTP. */
   phoneVerificationRequired: boolean;
+  /** Email from Google sign-in: shown, but cannot be changed or removed. */
+  emailVerified: boolean;
+  /** City the person searches in; null until chosen. */
+  stateId: number | null;
+  cityId: number | null;
   email: string | null;
   photoUrl: string | null;
   roles: Role[];
@@ -173,4 +178,16 @@ export interface Page<T> {
   total: number;
   limit: number;
   offset: number;
+}
+
+/** GET /categories/top: a home-page tile. */
+export interface TopSkill {
+  skillId: number;
+  nameEn: string;
+  nameHi: string;
+  categoryId: number;
+  categoryEn: string;
+  categoryHi: string;
+  icon: string | null;
+  workers: number;
 }
