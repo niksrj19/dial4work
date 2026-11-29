@@ -1,8 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useId, useState } from 'react';
 import { api } from '@/lib/api/client';
+import { useDebounce } from '@/lib/hooks/useDebounce';
 import { useT } from '@/lib/i18n/client';
 import { pick } from '@/lib/i18n/pick';
 import { SearchIcon } from '@/components/ui/icons';
@@ -19,16 +21,17 @@ export function SearchBox() {
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState('');
-  const [items, setItems] = useState<Suggestion[]>([]);
-
-  useEffect(() => {
-    const term = q.trim();
-    if (!term) return setItems([]);
-    const timer = setTimeout(() => {
-      api<Suggestion[]>(`/skills/suggest?q=${encodeURIComponent(term)}`).then(setItems).catch(() => setItems([]));
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [q]);
+  // One request after a 300 ms pause in typing; a request still running for an older term is
+  // cancelled (React Query aborts it through the AbortSignal) and the newest answer is shown.
+  const term = useDebounce(q.trim(), 300);
+  const suggest = useQuery({
+    queryKey: ['suggest', term],
+    queryFn: ({ signal }) => api<Suggestion[]>(`/skills/suggest?q=${encodeURIComponent(term)}`, { signal }),
+    enabled: term.length > 0,
+    staleTime: 60 * 60_000,
+    placeholderData: keepPreviousData, // keep showing the last list while the next one loads
+  });
+  const items = q.trim() && suggest.data ? suggest.data : [];
 
   const go = (skillId?: number) => router.push(skillId ? `/search?skillId=${skillId}` : `/search?q=${encodeURIComponent(q.trim())}`);
 

@@ -1,11 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Alert, Button, Card } from '@/components/ui';
 import { api, authApi } from '@/lib/api/client';
 import type { Role } from '@/lib/auth/roles';
 import { useAction } from '@/lib/hooks/useAction';
+import { useRefreshMine } from '@/lib/query/mine';
 import { useSwitchLang, useT } from '@/lib/i18n/client';
 import type { DictKey } from '@/lib/i18n/dictionaries';
 import { LinkPhoneForm } from '../auth/LinkPhoneForm';
@@ -49,12 +51,13 @@ export function LanguageRow() {
 export function AddRoleButton({ roles, hasPhone = true }: { roles: Role[]; hasPhone?: boolean }) {
   const { t } = useT();
   const router = useRouter();
+  const refresh = useRefreshMine();
   const role: 'worker' | 'customer' | null = !roles.includes('worker') ? 'worker' : !roles.includes('customer') ? 'customer' : null;
   const add = useAction(async () => {
     await api('/me/roles', { method: 'POST', body: { role } });
     await authApi('/refresh');
     router.push(role === 'worker' ? '/worker/onboarding' : '/');
-    router.refresh();
+    refresh();
   });
   if (!role) return null;
   if (role === 'worker' && !hasPhone) return null; // the "add your mobile number" card above comes first
@@ -81,8 +84,10 @@ function LogoutIcon() {
 export function LogoutButton() {
   const { t } = useT();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const logout = useAction(async () => {
     await authApi('/logout');
+    queryClient.clear(); // nothing personal stays in this tab's memory
     router.replace('/');
     router.refresh();
   });
@@ -116,13 +121,13 @@ function GoogleEmailCard({ email }: { email: string }) {
 
 function EditableEmailRow({ initial }: { initial: string | null }) {
   const { t } = useT();
-  const router = useRouter();
+  const refresh = useRefreshMine();
   const [email, setEmail] = useState(initial ?? '');
   const [saved, setSaved] = useState<string | null>(null);
   const save = useAction(async (value: string) => {
     await api('/me', { method: 'PATCH', body: { email: value } });
     setSaved(value ? t('email.saved') : t('email.removed'));
-    router.refresh();
+    refresh();
   });
   return (
     <Card>
@@ -164,13 +169,13 @@ const national = (phone: string | null | undefined) => (phone ?? '').replace(/^\
  */
 export function TypedPhoneCard({ isWorker, initial }: { isWorker: boolean; initial: string | null }) {
   const { t } = useT();
-  const router = useRouter();
+  const refresh = useRefreshMine();
   const [phone, setPhone] = useState(national(initial));
   const [saved, setSaved] = useState(false);
   const save = useAction(async () => {
     await api('/me', { method: 'PATCH', body: { phone } });
     setSaved(true);
-    router.refresh();
+    refresh();
   });
   return (
     <Card>
@@ -215,7 +220,7 @@ export function PhoneInput({ value, onChange }: { value: string; onChange: (digi
  */
 export function AddPhoneCard({ isWorker, phone }: { isWorker: boolean; phone?: string | null }) {
   const { t } = useT();
-  const router = useRouter();
+  const refresh = useRefreshMine();
   const [done, setDone] = useState(false);
   const [changing, setChanging] = useState(false);
   if (done) return <Alert tone="success">{t('phone.done')}</Alert>;
@@ -234,7 +239,7 @@ export function AddPhoneCard({ isWorker, phone }: { isWorker: boolean; phone?: s
     <Card className="flex flex-col gap-3">
       <h2 className="font-semibold">{changing ? t('phone.changeTitle') : t('phone.title')}</h2>
       <p className="text-sm text-muted">{isWorker ? t('phone.why') : t('phone.whyCustomer')}</p>
-      <LinkPhoneForm onDone={() => { setDone(true); router.refresh(); }} />
+      <LinkPhoneForm onDone={() => { setDone(true); refresh(); }} />
       <p className="text-xs text-muted">{t('phone.once')}</p>
     </Card>
   );

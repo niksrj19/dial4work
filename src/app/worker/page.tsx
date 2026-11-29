@@ -5,6 +5,7 @@ import type { Me, Page, WorkerLead, WorkerProfile } from '@/features/types';
 import { AvailabilityToggle } from '@/features/worker/AvailabilityToggle';
 import { FEATURES } from '@/lib/features';
 import { LeadItem } from '@/features/worker/LeadItem';
+import { ModeSwitch } from '@/features/mode/ModeSwitch';
 import { serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
 
@@ -20,6 +21,9 @@ export default async function WorkerHomePage() {
 
   return (
     <AppShell>
+      <div className="mb-4">
+        <ModeSwitch roles={me.roles} current="worker" />
+      </div>
       <p className="text-sm text-muted">{t('wh.hello')}</p>
       <h1 className="mb-4 text-2xl font-bold">{me.name}</h1>
 

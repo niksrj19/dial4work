@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert, Button, Card } from '@/components/ui';
 import { api } from '@/lib/api/client';
 import { useAction } from '@/lib/hooks/useAction';
+import { useRefreshMine } from '@/lib/query/mine';
 import { useT } from '@/lib/i18n/client';
 import { pick } from '@/lib/i18n/pick';
 import { CityPicker } from '../location/CityPicker';
@@ -16,7 +16,7 @@ import type { Category, Place } from '../types';
 /** Customers: the city search and the home page use. */
 export function CityCard({ states, current }: { states: Place[]; current: SavedLocation | null }) {
   const { t } = useT();
-  const router = useRouter();
+  const refresh = useRefreshMine();
   const [saved, setSaved] = useState(false);
   return (
     <Card className="flex flex-col gap-3">
@@ -30,7 +30,7 @@ export function CityCard({ states, current }: { states: Place[]; current: SavedL
         onSave={async (loc) => {
           await saveLocation(loc, true);
           setSaved(true);
-          router.refresh();
+          refresh();
         }}
       />
       {saved && <Alert tone="success">{t('loc.saved')}</Alert>}
@@ -45,11 +45,13 @@ export function MyWorkCard({ categories, initial }: { categories: Category[]; in
   const [editing, setEditing] = useState(false);
   const [ids, setIds] = useState(initial.map((s) => s.id));
   const [saved, setSaved] = useState(false);
+  const refreshWork = useRefreshMine();
   const save = useAction(async () => {
     const profile = await api<{ skills: { id: number; nameEn: string; nameHi: string }[] }>('/workers/me/skills', { method: 'PUT', body: { skillIds: ids } });
     setCurrent(profile.skills);
     setEditing(false);
     setSaved(true);
+    refreshWork();
   });
 
   return (

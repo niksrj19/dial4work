@@ -1,23 +1,23 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert, Button, Textarea } from '@/components/ui';
 import { api } from '@/lib/api/client';
 import { useAction } from '@/lib/hooks/useAction';
+import { useRefreshMine } from '@/lib/query/mine';
 import { useT } from '@/lib/i18n/client';
 
 /** Reply once, or report a review to the moderation team. Reviews can never be deleted by the worker. */
 export function ReviewActions({ reviewId, hasReply }: { reviewId: string; hasReply: boolean }) {
   const { t } = useT();
-  const router = useRouter();
+  const refresh = useRefreshMine();
   const [mode, setMode] = useState<'idle' | 'reply' | 'report' | 'reported'>('idle');
   const [text, setText] = useState('');
 
   const send = useAction(async () => {
     if (mode === 'reply') {
       await api(`/reviews/${reviewId}/reply`, { method: 'POST', body: { text: text.trim() } });
-      router.refresh();
+      refresh();
       setMode('idle');
     } else {
       await api(`/reviews/${reviewId}/report`, { method: 'POST', body: { reason: text.trim() } });
