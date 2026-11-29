@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Button, Field, Select } from '@/components/ui';
-import { api } from '@/lib/api/client';
 import { useAction } from '@/lib/hooks/useAction';
+import { usePublic } from '@/lib/query/mine';
 import { useT } from '@/lib/i18n/client';
 import { pick } from '@/lib/i18n/pick';
 import type { Place } from '../types';
@@ -14,12 +14,8 @@ export function CityPicker({ states, initial, onSave, submitLabel }: { states: P
   const { t, lang } = useT();
   const [stateId, setStateId] = useState<number | ''>(initial?.stateId ?? (states.length === 1 ? states[0].id : ''));
   const [cityId, setCityId] = useState<number | ''>(initial?.cityId ?? '');
-  const [cities, setCities] = useState<Place[]>([]);
-
-  useEffect(() => {
-    setCities([]);
-    if (stateId) api<Place[]>(`/locations/states/${stateId}/cities`).then(setCities).catch(() => undefined);
-  }, [stateId]);
+  // Cached per state, so reopening the page does not download the list again.
+  const cities = usePublic<Place[]>(`/locations/states/${stateId}/cities`, { enabled: !!stateId }).data ?? [];
 
   const save = useAction(async () => {
     if (stateId && cityId) await onSave({ stateId, cityId });

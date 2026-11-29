@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+import { MODE_COOKIE } from '@/features/mode/mode';
 import { getSession } from '@/lib/api/server';
 import { BottomNav, SideLinks } from './BottomNav';
 import { TopBar } from './TopBar';
@@ -7,13 +9,14 @@ import { TopBar } from './TopBar';
  * screens), role-aware navigation. Server Component — reads the session once per request.
  */
 export async function AppShell({ title, back, children, nav = true, wide = false }: { title?: string; back?: string | true; children: React.ReactNode; nav?: boolean; /** dashboards: up to 1280px on desktop */ wide?: boolean }) {
-  const session = await getSession();
+  const [session, jar] = await Promise.all([getSession(), cookies()]);
+  const savedMode = jar.get(MODE_COOKIE)?.value; // worker / customer side, for people who are both
   return (
     <>
       <TopBar title={title} back={back} wide={wide} />
-      {nav && <SideLinks roles={session?.roles ?? null} wide={wide} />}
+      {nav && <SideLinks roles={session?.roles ?? null} wide={wide} savedMode={savedMode} />}
       <main className={`mx-auto w-full ${wide ? 'max-w-7xl' : 'max-w-3xl'} px-4 py-5 ${nav ? 'pb-28 md:pb-10' : 'pb-10'}`}>{children}</main>
-      {nav && <BottomNav roles={session?.roles ?? null} />}
+      {nav && <BottomNav roles={session?.roles ?? null} savedMode={savedMode} />}
     </>
   );
 }
