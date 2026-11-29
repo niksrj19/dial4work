@@ -6,6 +6,7 @@ import { Button, Field, Select } from '@/components/ui';
 import { api } from '@/lib/api/client';
 import { useT } from '@/lib/i18n/client';
 import { pick } from '@/lib/i18n/pick';
+import { saveLocation } from '../location/client';
 import type { Place } from '../types';
 
 /**
@@ -18,6 +19,7 @@ export function LocationPicker({
   initial,
   submitLabel,
   onPick,
+  remember,
 }: {
   states: Place[];
   baseQuery?: Record<string, string>;
@@ -25,6 +27,8 @@ export function LocationPicker({
   submitLabel?: string;
   /** If given, called instead of navigating (used by worker onboarding). */
   onPick?: (p: { stateId: number; cityId: number; areaId?: number }) => void;
+  /** Search: also remember the chosen city for next time (device, and account when logged in). */
+  remember?: { loggedIn: boolean };
 }) {
   const { t, lang } = useT();
   const router = useRouter();
@@ -48,6 +52,7 @@ export function LocationPicker({
     if (!stateId || !cityId) return;
     if (onPick) return onPick({ stateId, cityId, areaId: areaId || undefined });
     const qs = new URLSearchParams({ ...baseQuery, stateId: String(stateId), cityId: String(cityId), ...(areaId ? { areaId: String(areaId) } : {}) });
+    if (remember) void saveLocation({ stateId, cityId }, remember.loggedIn).catch(() => undefined);
     router.push(`/search?${qs}`);
   };
 

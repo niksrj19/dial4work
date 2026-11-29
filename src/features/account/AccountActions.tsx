@@ -14,10 +14,13 @@ import type { Consent } from '../types';
 export function ConsentToggles({ initial, isWorker }: { initial: Consent[]; isWorker: boolean }) {
   const { t } = useT();
   const [consents, setConsents] = useState(initial);
-  const shown = consents.filter((c) => isWorker || (c.purpose !== 'show_phone' && c.purpose !== 'show_photo'));
+  // Only the switches that do something today: workers choose whether customers see their number
+  // and photo. "Usage data" and "offers by email" are hidden until the app actually uses them.
+  const shown = isWorker ? consents.filter((c) => c.purpose === 'show_phone' || c.purpose === 'show_photo') : [];
   const save = useAction(async (purpose: Consent['purpose'], granted: boolean) => {
     setConsents(await api<Consent[]>('/me/consents', { method: 'PUT', body: { consents: [{ purpose, granted }] } }));
   });
+  if (shown.length === 0) return null;
   return (
     <Card className="flex flex-col divide-y divide-line p-0">
       {shown.map((c) => (
@@ -65,6 +68,16 @@ export function AddRoleButton({ roles, hasPhone = true }: { roles: Role[]; hasPh
   );
 }
 
+function LogoutIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="M16 17l5-5-5-5" />
+      <path d="M21 12H9" />
+    </svg>
+  );
+}
+
 export function LogoutButton() {
   const { t } = useT();
   const router = useRouter();
@@ -74,14 +87,34 @@ export function LogoutButton() {
     router.refresh();
   });
   return (
-    <Button variant="ghost" full disabled={logout.pending} onClick={() => logout.run()}>
+    <Button variant="secondary" full size="lg" disabled={logout.pending} onClick={() => logout.run()} className="border-red-300 text-red-700 hover:bg-red-50">
+      <LogoutIcon />
       {t('common.logout')}
     </Button>
   );
 }
 
-/** Optional email for rating requests and new-rating alerts. Empty + save removes it. */
-export function EmailRow({ initial }: { initial: string | null }) {
+/**
+ * Email for rating requests and new-rating alerts. A Google account's email is fixed (it is how
+ * the person signs in), so it is only shown; other accounts can add, change or remove one.
+ */
+export function EmailRow({ initial, verified }: { initial: string | null; verified?: boolean }) {
+  if (verified && initial) return <GoogleEmailCard email={initial} />;
+  return <EditableEmailRow initial={initial} />;
+}
+
+function GoogleEmailCard({ email }: { email: string }) {
+  const { t } = useT();
+  return (
+    <Card className="flex flex-col gap-1">
+      <span className="text-[15px] font-semibold">{t('email.googleLabel')}</span>
+      <span className="break-all">{email}</span>
+      <span className="text-sm text-muted">✔ {t('email.fromGoogle')}</span>
+    </Card>
+  );
+}
+
+function EditableEmailRow({ initial }: { initial: string | null }) {
   const { t } = useT();
   const router = useRouter();
   const [email, setEmail] = useState(initial ?? '');

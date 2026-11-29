@@ -1,7 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Avatar, Button, ButtonLink, Card, Chip, Field, Input, cx } from '@/components/ui';
 import { CameraIcon, CheckIcon, SpeakerIcon } from '@/components/ui/icons';
 import { api } from '@/lib/api/client';
@@ -15,6 +14,7 @@ import { LinkPhoneForm } from '../auth/LinkPhoneForm';
 import { LocationPicker } from '../search/LocationPicker';
 import type { Agreement, Category, Me, Place, WorkerProfile } from '../types';
 import { uploadProfilePhoto } from './photo-upload';
+import { SkillPicker } from './SkillPicker';
 
 const BANDS = ['lt1', '1-3', '3-5', '5-10', '10+'] as const;
 const RADII = [5, 10, 20, 50] as const;
@@ -32,7 +32,6 @@ function firstOpenStep(me: Me, p: WorkerProfile): number {
 
 export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; categories: Category[]; states: Place[]; agreement: Agreement }) {
   const { t, lang } = useT();
-  const router = useRouter();
   const [me, setMe] = useState(props.me);
   const [profile, setProfile] = useState(props.profile);
   const [step, setStep] = useState(() => firstOpenStep(props.me, props.profile));
@@ -49,6 +48,29 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
   const [showPhone, setShowPhone] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
   const [photoNote, setPhotoNote] = useState<string | null>(null);
+
+  // After the last step the listing is switched on in the background: look again a few times
+  // before saying anything is missing.
+  const done = step > TOTAL;
+  const [checking, setChecking] = useState(false);
+  const recheck = useAction(async () => setProfile(await api<WorkerProfile>('/workers/me/profile')));
+  useEffect(() => {
+    if (!done || profile.isListed) return;
+    let cancelled = false;
+    setChecking(true);
+    (async () => {
+      for (let i = 0; i < 4 && !cancelled; i++) {
+        await new Promise((r) => setTimeout(r, 800));
+        const p = await api<WorkerProfile>('/workers/me/profile').catch(() => null);
+        if (cancelled) return;
+        if (p) setProfile(p);
+        if (p?.isListed) break;
+      }
+      if (!cancelled) setChecking(false);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const save = useAction(async (fn: () => Promise<unknown>) => {
@@ -149,26 +171,7 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
         <section className="flex flex-col gap-5">
           <h2 className="text-2xl font-bold">{t('onb.skillsTitle')}</h2>
           <p className="-mt-3 text-muted">{t('onb.skillsHint')}</p>
-          {allSkills.length === 0 && <Alert tone="info">{t('onb.noSkills')}</Alert>}
-          <div className="grid grid-cols-3 gap-3">
-            {allSkills.map((s) => {
-              const on = skillIds.includes(s.id);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setSkillIds((cur) => (on ? cur.filter((x) => x !== s.id) : [...cur, s.id].slice(0, 10)))}
-                  className={cx('relative flex h-28 flex-col items-center justify-center gap-1 rounded-2xl border bg-white', on ? 'border-2 border-brand-600 bg-brand-50' : 'border-line')}
-                >
-                  {on && <CheckIcon className="absolute right-2 top-2 h-5 w-5 text-brand-600" />}
-                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">{s.nameEn.slice(0, 2)}</span>
-                  <span className="text-sm font-semibold">{pick(lang, s)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-center text-sm text-muted">{t('onb.selected', { n: skillIds.length })}</p>
+          {allSkills.length === 0 ? <Alert tone="info">{t('onb.noSkills')}</Alert> : <SkillPicker categories={props.categories} value={skillIds} onChange={setSkillIds} />}
           {save.error && <Alert>{save.error}</Alert>}
           <Button size="lg" full disabled={!skillIds.length || save.pending} onClick={() => save.run(async () => setProfile(await api<WorkerProfile>('/workers/me/skills', { method: 'PUT', body: { skillIds } })))}>
             {t('common.next')}
@@ -269,7 +272,7 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
       {step > TOTAL && (
         <section className="flex flex-col items-center gap-5 pt-6 text-center">
           <span className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-green-700"><CheckIcon className="h-10 w-10" /></span>
-          <h2 className="text-2xl font-bold">{t('onb.liveTitle')}</h2>
+          <h2 className="text-2xl font-bold">{profile.isListed ? t('onb.liveTitle') : checking ? t('onb.goingLive') : t('onb.almostTitle')}</h2>
           <p className="text-muted">{t('onb.liveHint')}</p>
           <Card className="flex w-full items-center gap-3 text-left">
             <Avatar name={me.name} src={showPhoto ? me.photoUrl : null} size={56} />
@@ -278,9 +281,13 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
               <p className="text-sm text-muted">{profile.skills.map((s) => pick(lang, s)).join(', ')}</p>
             </div>
           </Card>
-          {!profile.isListed && <Alert tone="info">{t('wh.notListed')}</Alert>}
+          {!profile.isListed && !checking && (
+            <>
+              <Alert tone="info">{t('wh.notListed')}</Alert>
+              <Button variant="secondary" disabled={recheck.pending} onClick={() => recheck.run()}>{t('onb.checkAgain')}</Button>
+            </>
+          )}
           <ButtonLink href="/worker" size="lg" full>{t('onb.goHome')}</ButtonLink>
-          <Button variant="ghost" onClick={() => { router.refresh(); }}>{t('common.retry')}</Button>
         </section>
       )}
     </div>

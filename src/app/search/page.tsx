@@ -1,9 +1,12 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { Alert, Chip, EmptyState } from '@/components/ui';
 import { getAreas, getCategories, getCities, getStates } from '@/features/catalog/api';
 import { LocationPicker } from '@/features/search/LocationPicker';
 import { WorkerCard } from '@/features/search/WorkerCard';
+import { getSavedLocation } from '@/features/location/server';
+import { getSession } from '@/lib/api/server';
 import { searchWorkers } from '@/features/workers/api';
 import { ApiError } from '@/lib/api/errors';
 import { getT } from '@/lib/i18n/server';
@@ -17,7 +20,7 @@ type SP = Record<string, string | undefined>;
 
 /**
  * Two steps on one URL:
- *  1. no city yet → choose state / city / area
+ *  1. no city yet → use the person's saved city, or ask (state / city / area); ?pick=1 asks again
  *  2. city (and maybe area) chosen → results, rendered on the server (no-store)
  */
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -29,12 +32,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const skillLabel = skill ? pick(lang, skill) : sp.q ?? '';
 
   if (!sp.cityId && !sp.areaId) {
-    const states = await getStates();
+    const saved = await getSavedLocation();
+    if (saved && !sp.pick) redirect(`/search?${new URLSearchParams({ ...skillQuery, stateId: String(saved.stateId), cityId: String(saved.cityId) })}`);
+    const [states, session] = await Promise.all([getStates(), getSession()]);
     return (
       <AppShell title={skillLabel || t('search.whereTitle')} back="/">
         <h2 className="text-2xl font-bold">{t('search.whereTitle')}</h2>
         <p className="mb-5 mt-1 text-muted">{t('search.whereHint')}</p>
-        <LocationPicker states={states} baseQuery={skillQuery} />
+        <LocationPicker states={states} baseQuery={skillQuery} initial={saved ?? undefined} remember={{ loggedIn: !!session }} />
       </AppShell>
     );
   }
@@ -68,7 +73,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <AppShell title={result.skill ? pick(lang, result.skill) : skillLabel} back="/">
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href={`/search?${new URLSearchParams(skillQuery)}`} className="rounded-full border border-brand-600 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">
+        <Link href={`/search?${new URLSearchParams({ ...skillQuery, pick: '1' })}`} className="rounded-full border border-brand-600 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">
           {[city && pick(lang, city), area ? pick(lang, area) : t('search.allAreas')].filter(Boolean).join(' · ')} ▾
         </Link>
         <Link href={link({ sort: sp.sort === 'distance' ? undefined : 'distance' })}>

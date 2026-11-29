@@ -1,6 +1,6 @@
 import 'server-only';
 import { serverApi } from '@/lib/api/server';
-import type { Agreement, Category, Place } from '../types';
+import type { Agreement, Category, Place, TopSkill } from '../types';
 
 /**
  * Public, rarely-changing data → cached on the Next.js server and shared by all users.
@@ -23,6 +23,10 @@ async function cachedList<T>(path: string, revalidate: number, tag: string, isUs
 export const hasSkills = (cats: Category[]) => cats.some((c) => (c.skills?.length ?? 0) > 0);
 
 export const getCategories = () => cachedList<Category>('/categories', 3600, CACHE_TAGS.catalog, hasSkills);
+
+/** Home page: the 10 most wanted kinds of work in a city. Same for everyone there: cached 24 h. */
+export const getTopSkills = (cityId?: number) =>
+  cachedList<TopSkill>(cityId ? `/categories/top?cityId=${cityId}` : '/categories/top', 86_400, CACHE_TAGS.catalog);
 
 export const getStates = () => cachedList<Place>('/locations/states', 86_400, CACHE_TAGS.locations);
 
