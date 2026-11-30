@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge, Card, Chip, Input } from '@/components/ui';
+import { Badge, Button, Card, Chip, Input } from '@/components/ui';
+import { api } from '@/lib/api/client';
+import { useAction } from '@/lib/hooks/useAction';
 import { ActionButton } from '@/features/admin/AdminButtons';
 import { LoadError, Pager, Refreshing, Skeleton } from '@/features/admin/ListParts';
 import { useApi, useUrlState } from '@/lib/hooks/useApi';
@@ -24,10 +26,11 @@ interface Page {
 }
 
 const ROLES = ['worker', 'customer', 'ops_admin', 'analyst', 'super_admin'];
+const STAFF = ['ops_admin', 'analyst', 'super_admin'];
 const LIMIT = 25;
 
 /** Users, one page at a time. Search, role and page live in the URL. */
-export function UsersAdmin({ canSuspend, myId }: { canSuspend: boolean; myId: string }) {
+export function UsersAdmin({ canSuspend, canDelete, myId }: { canSuspend: boolean; canDelete: boolean; myId: string }) {
   const { t } = useT();
   const url = useUrlState();
   const role = ROLES.includes(url.get('role') ?? '') ? url.get('role') : undefined;
@@ -91,6 +94,7 @@ export function UsersAdmin({ canSuspend, myId }: { canSuspend: boolean; myId: st
                         <ActionButton path={`/admin/users/${u.id}/status`} method="PATCH" body={{ status: 'active' }} label={t('admin.activate')} variant="success" onDone={reload} />
                       )
                     )}
+                    {canDelete && u.id !== myId && !u.roles.some((r) => STAFF.includes(r)) && <DeleteUserButton user={u} onDone={reload} />}
                   </Card>
                 </li>
               ))}
@@ -100,5 +104,22 @@ export function UsersAdmin({ canSuspend, myId }: { canSuspend: boolean; myId: st
         </>
       )}
     </div>
+  );
+}
+
+/** Permanently removes the user and their data. The server refuses users with payments (disable those). */
+function DeleteUserButton({ user, onDone }: { user: AdminUser; onDone: () => void }) {
+  const { t } = useT();
+  const del = useAction(async () => {
+    const reason = window.prompt(`Delete ${user.name ?? user.phone ?? 'this user'} and all their data permanently?\nType a reason (min 5 letters):`);
+    if (!reason) return;
+    await api(`/admin/users/${user.id}/delete`, { method: 'POST', body: { reason } });
+    onDone();
+  });
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <Button variant="ghost" className="text-red-700" disabled={del.pending} onClick={() => del.run()}>{t('admin.deleteUser')}</Button>
+      {del.error && <span className="max-w-48 text-xs text-red-700">{del.error}</span>}
+    </span>
   );
 }
