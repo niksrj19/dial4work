@@ -13,7 +13,7 @@ import { formatLocation, LOCATION_COOKIE, SavedLocation } from './saved';
  * Home page city: asked once ("Where do you need work done?"), then shown as
  * "📍 Ajmer, Rajasthan · Change". Saved on the device and, when logged in, on the account.
  */
-export function HomeCity({ states, current, label, loggedIn }: { states: Place[]; current: SavedLocation | null; label: string | null; loggedIn: boolean }) {
+export function HomeCity({ states, current, label, loggedIn, onSaved }: { states: Place[]; current: SavedLocation | null; label: string | null; loggedIn: boolean; onSaved?: (loc: SavedLocation) => void }) {
   const { t } = useT();
   const router = useRouter();
   const [editing, setEditing] = useState(!current);
@@ -26,7 +26,8 @@ export function HomeCity({ states, current, label, loggedIn }: { states: Place[]
   const save = async (loc: SavedLocation) => {
     await saveLocation(loc, loggedIn);
     setEditing(false);
-    router.refresh();
+    if (onSaved) onSaved(loc);
+    else router.refresh();
   };
 
   if (!editing && current) {

@@ -384,6 +384,13 @@ const en = {
   'wh.seePlan': 'My plan',
   'admin.payments': 'Payments',
   'admin.deleteUser': 'Delete',
+  'onb.yourWork': 'Your work',
+  'onb.countOf': '{n} of {max}',
+  'onb.nextCount': 'Next · {n} selected',
+  'cat.moreWork': 'More work',
+  'cat.scrollMore': 'Scroll for more · {n} kinds of work',
+  'home.allTitle': 'All kinds of work',
+  'home.searchAll': 'Search {n} kinds of work',
 };
 
 export type DictKey = keyof typeof en;
@@ -770,6 +777,13 @@ const hi = {
   'wh.seePlan': 'मेरा प्लान',
   'admin.payments': 'भुगतान',
   'admin.deleteUser': 'हटाएँ',
+  'onb.yourWork': 'आपका काम',
+  'onb.countOf': '{max} में से {n}',
+  'onb.nextCount': 'आगे बढ़ें · {n} चुने',
+  'cat.moreWork': 'और काम',
+  'cat.scrollMore': 'और देखने के लिए स्क्रॉल करें · {n} तरह के काम',
+  'home.allTitle': 'सभी तरह के काम',
+  'home.searchAll': '{n} तरह के काम में खोजें',
 } satisfies Record<DictKey, string>;
 
 export type Lang = 'hi' | 'en';

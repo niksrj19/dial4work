@@ -8,7 +8,7 @@ import { api } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import type { DictKey } from '@/lib/i18n/dictionaries';
 import { useT } from '@/lib/i18n/client';
-import { mineKey, useMine } from '@/lib/query/mine';
+import { mineKey } from '@/lib/query/mine';
 
 export interface Plan {
   id: number;
@@ -63,6 +63,9 @@ declare global {
   }
 }
 
+/** How long the plan page's data is reused before it is fetched again. */
+const PLAN_CACHE_MS = 3 * 60_000;
+
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 let checkoutScript: Promise<void> | null = null;
 
@@ -102,8 +105,14 @@ export function PlanClient({ userId }: { userId: string }) {
   const { t, lang } = useT();
   const client = useQueryClient();
   const billingKey = mineKey(userId, '/workers/me/billing');
-  const billing = useQuery({ queryKey: billingKey, queryFn: ({ signal }) => api<Billing>('/workers/me/billing', { signal }), staleTime: 0 });
-  const history = useMine<MyPayment[]>(userId, '/workers/me/payments');
+  // Cached for 3 minutes: coming back to this page within that time shows it instantly with no API
+  // call. A payment, or any change the worker makes, refreshes it straight away.
+  const billing = useQuery({ queryKey: billingKey, queryFn: ({ signal }) => api<Billing>('/workers/me/billing', { signal }), staleTime: PLAN_CACHE_MS });
+  const history = useQuery({
+    queryKey: mineKey(userId, '/workers/me/payments'),
+    queryFn: ({ signal }) => api<MyPayment[]>('/workers/me/payments', { signal }),
+    staleTime: PLAN_CACHE_MS,
+  });
   const [flow, setFlow] = useState<Flow>({ step: 'idle' });
   const failure = useRef<string | null>(null);
 

@@ -173,10 +173,13 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
           <p className="-mt-3 text-muted">{t('onb.skillsHint')}</p>
           {allSkills.length === 0 ? <Alert tone="info">{t('onb.noSkills')}</Alert> : <SkillPicker categories={props.categories} value={skillIds} onChange={setSkillIds} />}
           {save.error && <Alert>{save.error}</Alert>}
-          <Button size="lg" full disabled={!skillIds.length || save.pending} onClick={() => save.run(async () => setProfile(await api<WorkerProfile>('/workers/me/skills', { method: 'PUT', body: { skillIds } })))}>
-            {t('common.next')}
-          </Button>
-          {back}
+          {/* Pinned, so it stays reachable while the list scrolls. */}
+          <div className="sticky bottom-0 -mx-1 flex flex-col gap-1 bg-ground px-1 pb-3 pt-2">
+            <Button size="lg" full disabled={!skillIds.length || save.pending} onClick={() => save.run(async () => setProfile(await api<WorkerProfile>('/workers/me/skills', { method: 'PUT', body: { skillIds } })))}>
+              {skillIds.length ? t('onb.nextCount', { n: skillIds.length }) : t('common.next')}
+            </Button>
+            {back}
+          </div>
         </section>
       )}
 

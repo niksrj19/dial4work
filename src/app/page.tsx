@@ -1,50 +1,28 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { cookies } from 'next/headers';
 import { AppShell } from '@/components/layout/AppShell';
-import { SearchBox } from '@/features/catalog/SearchBox';
-import { AllServices } from '@/features/home/AllServices';
-import { CitySection, TopSection } from '@/features/home/sections';
-import { CityBarSkeleton, TilesSkeleton } from '@/features/home/Tiles';
-import { getSavedLocation } from '@/features/location/server';
+import { HomeClient } from '@/features/home/HomeClient';
+import { LOCATION_COOKIE, parseLocation } from '@/features/location/saved';
 import { ModeSwitch } from '@/features/mode/ModeSwitch';
 import { getSession } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
 
 /**
- * Home, streamed: the header, title and search box are sent at once (they need no data);
- * the city bar and the top 10 arrive as soon as their data is ready, each with a placeholder of
- * the same shape. "See all services" loads only when opened.
+ * Home ("Hire a worker"). The server sends only the frame — title, search box — after reading
+ * cookies (language, login, saved city); it makes no API call. The city bar, the top 10 and
+ * "See all" load in the browser through React Query (top 10: 1 hour, See all: 30 minutes).
  */
 export default async function HomePage() {
-  // Cookie reads only — no API calls before the first bytes go out.
-  const [{ t }, session] = await Promise.all([getT(), getSession()]);
+  const [{ t }, session, jar] = await Promise.all([getT(), getSession(), cookies()]);
+  const initialLoc = parseLocation(jar.get(LOCATION_COOKIE)?.value);
   return (
     <AppShell>
       <section className="flex flex-col gap-4">
         {session?.roles.includes('worker') && <ModeSwitch roles={session.roles} current="customer" />}
         <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{t('home.title')}</h1>
-        <Suspense fallback={<CityBarSkeleton />}>
-          <CitySection />
-        </Suspense>
-        <SearchBox />
       </section>
 
-      <section className="mt-6" aria-labelledby="top-services">
-        <Suspense
-          fallback={
-            <>
-              <div className="mb-3 h-5 w-48 animate-pulse rounded bg-stone-200" />
-              <TilesSkeleton />
-            </>
-          }
-        >
-          <TopSection />
-        </Suspense>
-      </section>
-
-      <Suspense fallback={null}>
-        <AllServicesWithCity />
-      </Suspense>
+      <HomeClient initialLoc={initialLoc} loggedIn={!!session} userId={session?.userId ?? ''} />
 
       {!session && (
         <section className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-brand-50 p-4">
@@ -56,9 +34,4 @@ export default async function HomePage() {
       )}
     </AppShell>
   );
-}
-
-async function AllServicesWithCity() {
-  const loc = await getSavedLocation();
-  return <AllServices where={loc ? `&stateId=${loc.stateId}&cityId=${loc.cityId}` : ''} />;
 }
