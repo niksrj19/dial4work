@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** Web app manifest: makes the site installable ("Add to Home screen") like a native app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'KaamWala — कामवाला',
-    short_name: 'KaamWala',
+    name: 'dial4work',
+    short_name: 'dial4work',
     description: 'अपने पास के भरोसेमंद कारीगर खोजें · Find trusted local workers',
     start_url: '/?source=pwa',
     scope: '/',

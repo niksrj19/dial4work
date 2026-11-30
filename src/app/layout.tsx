@@ -6,10 +6,10 @@ import { getLang } from '@/lib/i18n/server';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'KaamWala — कामवाला', template: '%s · KaamWala' },
+  title: { default: 'dial4work', template: '%s · dial4work' },
   description: 'Find trusted local workers near you · अपने पास के भरोसेमंद कारीगर खोजें',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'KaamWala', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'dial4work', statusBarStyle: 'default' },
   icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
 };
 

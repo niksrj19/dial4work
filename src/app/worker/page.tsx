@@ -5,19 +5,22 @@ import type { Me, Page, WorkerLead, WorkerProfile } from '@/features/types';
 import { AvailabilityToggle } from '@/features/worker/AvailabilityToggle';
 import { FEATURES } from '@/lib/features';
 import { LeadItem } from '@/features/worker/LeadItem';
+import type { Billing } from '@/features/worker/PlanClient';
 import { ModeSwitch } from '@/features/mode/ModeSwitch';
 import { serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
 
 /** Worker home (worker role only — lib/rbac.ts). All personal → no-store. */
 export default async function WorkerHomePage() {
-  const [{ t }, me, profile, stats, pending] = await Promise.all([
+  const [{ t, lang }, me, profile, stats, pending, billing] = await Promise.all([
     getT(),
     serverApi<Me>('/me'),
     serverApi<WorkerProfile>('/workers/me/profile'),
     serverApi<{ profileViews: number; reveals: number; jobs: number }>('/workers/me/stats'),
     serverApi<Page<WorkerLead>>('/workers/me/leads?status=pending&limit=3'),
+    serverApi<Billing>('/workers/me/billing'),
   ]);
+  const date = (iso: string) => new Date(iso).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
 
   return (
     <AppShell>
@@ -38,6 +41,24 @@ export default async function WorkerHomePage() {
             <AvailabilityToggle initial={profile.isAvailable} />
           </div>
         )
+      )}
+
+      {billing.paymentsEnabled && profile.isListed && (
+        <Link
+          href="/worker/plan"
+          className={`mb-5 flex items-center justify-between gap-3 rounded-2xl border p-4 font-semibold ${
+            !billing.hasAccess ? 'border-red-200 bg-red-50 text-red-800' : !billing.activePlan && billing.freeLeft <= 10 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-stone-200 bg-white'
+          }`}
+        >
+          <span>
+            {!billing.hasAccess
+              ? t('wh.hiddenNoPlan')
+              : billing.activePlan
+                ? t('wh.planActive', { date: date(billing.paidUntil ?? billing.activePlan.endsAt) })
+                : t('wh.freeLeft', { n: billing.freeLeft })}
+          </span>
+          <span className="shrink-0 text-sm text-brand-700">{t('wh.seePlan')} →</span>
+        </Link>
       )}
 
       <section aria-labelledby="week" className="mb-6">
