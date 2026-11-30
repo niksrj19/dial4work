@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { Avatar, Card } from '@/components/ui';
 import { useT } from '@/lib/i18n/client';
-import { useMine, usePublic } from '@/lib/query/mine';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api/client';
+import { mineKey } from '@/lib/query/mine';
 import type { Role } from '@/lib/auth/roles';
 import type { Category, Consent, Me, Place, WorkerProfile } from '../types';
 import { AddPhoneCard, AddRoleButton, ConsentToggles, EmailRow, LanguageRow, LogoutButton, TypedPhoneCard } from './AccountActions';
@@ -26,27 +28,49 @@ function AccountSkeleton() {
   );
 }
 
-const CardSkeleton = () => <Card className="h-28 animate-pulse"><span className="block h-4 w-1/3 rounded bg-stone-200" /></Card>;
+interface AccountData {
+  me: Me;
+  consents: Consent[];
+  workerProfile: WorkerProfile | null;
+  categories: Category[] | null;
+  states: Place[] | null;
+  cities: Place[] | null;
+}
 
 /**
- * Account, loaded in the browser through the 30-minute cache: the first visit shows placeholders
- * while it loads; coming back shows it instantly. Saving anything refreshes the cached copy.
+ * Account, loaded in the browser with one API call through the 30-minute cache: the first visit
+ * shows placeholders while it loads; coming back shows it instantly. Saving anything refreshes it.
  */
 export function AccountClient({ userId, roles, mode }: { userId: string; roles: Role[]; mode: Mode }) {
   const { t } = useT();
   const isWorker = roles.includes('worker');
   const isCustomer = roles.includes('customer');
-  const me = useMine<Me>(userId, '/me');
-  const consents = useMine<Consent[]>(userId, '/me/consents');
-  const profile = useMine<WorkerProfile>(userId, '/workers/me/profile', { enabled: isWorker });
-  const states = usePublic<Place[]>('/locations/states', { enabled: isCustomer });
-  const categories = usePublic<Category[]>('/categories', { enabled: isWorker });
+  // One request for the whole screen (was six). Cached 30 minutes; saving anything refreshes it.
+  // What comes back is shared with the rest of the app (other screens, the city picker's list)
+  // before the screen draws, so nothing is fetched twice.
+  const client = useQueryClient();
+  const account = useQuery({
+    queryKey: mineKey(userId, '/me/account'),
+    queryFn: async ({ signal }) => {
+      const a = await api<AccountData>('/me/account', { signal });
+      client.setQueryData(mineKey(userId, '/me'), a.me);
+      client.setQueryData(mineKey(userId, '/me/consents'), a.consents);
+      if (a.workerProfile) client.setQueryData(mineKey(userId, '/workers/me/profile'), a.workerProfile);
+      const seed = (path: string, data: unknown) => {
+        if (data && !client.getQueryData(['public', path])) client.setQueryData(['public', path], data);
+      };
+      seed('/categories', a.categories);
+      seed('/locations/states', a.states);
+      if (a.me.stateId) seed(`/locations/states/${a.me.stateId}/cities`, a.cities);
+      return a;
+    },
+  });
 
-  if (me.isError || consents.isError) {
-    return <Card><p className="mb-3">{(me.error ?? consents.error)?.message}</p><button className="font-semibold text-brand-700 underline" onClick={() => { void me.refetch(); void consents.refetch(); }}>{t('common.retry')}</button></Card>;
+  if (account.isError) {
+    return <Card><p className="mb-3">{account.error.message}</p><button className="font-semibold text-brand-700 underline" onClick={() => void account.refetch()}>{t('common.retry')}</button></Card>;
   }
-  if (!me.data || !consents.data) return <AccountSkeleton />;
-  const m = me.data;
+  if (!account.data) return <AccountSkeleton />;
+  const { me: m, consents, workerProfile, categories, states } = account.data;
 
   return (
     <div className="flex flex-col gap-4">
@@ -65,15 +89,15 @@ export function AccountClient({ userId, roles, mode }: { userId: string; roles: 
       )}
       <EmailRow initial={m.email} verified={m.emailVerified} />
 
-      {isWorker && (!profile.data || !categories.data ? <CardSkeleton /> : profile.data.skills.length > 0 && <MyWorkCard categories={categories.data} initial={profile.data.skills} />)}
-      {isCustomer && (!states.data ? <CardSkeleton /> : states.data.length > 0 && <CityCard states={states.data} current={m.cityId && m.stateId ? { stateId: m.stateId, cityId: m.cityId } : null} />)}
+      {isWorker && workerProfile && categories && workerProfile.skills.length > 0 && <MyWorkCard categories={categories} initial={workerProfile.skills} />}
+      {isCustomer && states && states.length > 0 && <CityCard states={states} current={m.cityId && m.stateId ? { stateId: m.stateId, cityId: m.cityId } : null} />}
 
       <LanguageRow />
       <Link href="/notifications" className="flex items-center justify-between rounded-2xl border border-line bg-white p-4 font-semibold">
         {t('account.notifications')} <span aria-hidden>→</span>
       </Link>
       <h2 className="mt-2 font-semibold">{t('account.privacy')}</h2>
-      <ConsentToggles initial={consents.data} isWorker={isWorker} />
+      <ConsentToggles initial={consents} isWorker={isWorker} />
       <AddRoleButton roles={m.roles} hasPhone={m.phoneVerified || !m.phoneVerificationRequired} />
       <LogoutButton />
     </div>

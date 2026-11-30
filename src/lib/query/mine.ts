@@ -17,8 +17,15 @@ export function useMine<T>(userId: string, path: string, opts: { enabled?: boole
 }
 
 /** GET a public API path (states, categories) through the cache. */
-export function usePublic<T>(path: string, opts: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: ['public', path], queryFn: ({ signal }) => api<T>(path, { signal }), enabled: opts.enabled ?? true, staleTime: 60 * 60_000 });
+export function usePublic<T>(path: string, opts: { enabled?: boolean; staleTime?: number } = {}) {
+  const staleTime = opts.staleTime ?? 60 * 60_000;
+  return useQuery({
+    queryKey: ['public', path],
+    queryFn: ({ signal }) => api<T>(path, { signal }),
+    enabled: opts.enabled ?? true,
+    staleTime,
+    gcTime: Math.max(staleTime, 30 * 60_000),
+  });
 }
 
 /** After the person changes something: refetch their cached data and the server-rendered frame. */

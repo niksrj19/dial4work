@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { PwaRegister } from '@/components/PwaRegister';
+import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LangProvider } from '@/lib/i18n/client';
 import { QueryProvider } from '@/lib/query/QueryProvider';
 import { getLang } from '@/lib/i18n/server';
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LangProvider lang={lang}>
           <QueryProvider>
             <PwaRegister />
+            <SiteHeader />
             {children}
           </QueryProvider>
         </LangProvider>

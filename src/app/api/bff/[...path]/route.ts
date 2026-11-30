@@ -11,6 +11,11 @@ import { endSession, forbiddenOrigin, isSameOrigin, refreshTokens, setSession } 
  */
 type Ctx = { params: Promise<{ path: string[] }> };
 
+// Edge runtime: no cold starts (a serverless function can add 0.3–1 s when it wakes up), and it
+// runs in Frankfurt, next to the API, so the hop to the API stays short.
+export const runtime = 'edge';
+export const preferredRegion = 'fra1';
+
 /** The only auth endpoints the proxy forwards: they need the access token but never touch session tokens. */
 const ALLOWED_AUTH_PATHS = new Set(['auth/link/phone/send']); // verify goes through /api/auth/link-phone/verify (it can return tokens)
 
@@ -20,7 +25,12 @@ async function handle(req: NextRequest, ctx: Ctx) {
   if (path[0] === 'auth' && !ALLOWED_AUTH_PATHS.has(path.join('/'))) {
     return NextResponse.json({ statusCode: 404, code: 'NOT_FOUND', message: 'Not found' }, { status: 404 });
   }
-  const target = `/${path.map(encodeURIComponent).join('/')}${req.nextUrl.search}`;
+  // On the Edge runtime Next.js adds the route's own [...path] segments to the query string
+  // (?path=…, or nxtPpath=…); they are ours, not the caller's, so they never go to the API.
+  const params = new URLSearchParams(req.nextUrl.search);
+  for (const key of [...params.keys()]) if (key === 'path' || key.startsWith('nxtP')) params.delete(key);
+  const search = params.toString();
+  const target = `/${path.map(encodeURIComponent).join('/')}${search ? `?${search}` : ''}`;
   const method = req.method as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   const body = method === 'GET' || method === 'DELETE' ? undefined : await req.json().catch(() => undefined);
   const lang = req.cookies.get('lang')?.value;
