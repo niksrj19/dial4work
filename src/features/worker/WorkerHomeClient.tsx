@@ -59,7 +59,7 @@ export function WorkerHomeClient({ userId }: { userId: string }) {
 
       {b.paymentsEnabled && p.isListed && (
         <Link
-          href="/worker/plan"
+          href="/plan"
           className={`mb-5 flex items-center justify-between gap-3 rounded-2xl border p-4 font-semibold ${
             !b.hasAccess ? 'border-red-200 bg-red-50 text-red-800' : !b.activePlan && b.freeLeft <= 10 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-stone-200 bg-white'
           }`}

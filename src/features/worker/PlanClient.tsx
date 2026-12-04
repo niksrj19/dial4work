@@ -64,7 +64,8 @@ declare global {
 }
 
 /** How long the plan page's data is reused before it is fetched again. */
-const PLAN_CACHE_MS = 3 * 60_000;
+/** Plan data is never cached: fetched fresh on every visit and dropped when the page closes. */
+const NO_CACHE = { staleTime: 0, gcTime: 0, refetchOnMount: 'always' } as const;
 
 const CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 let checkoutScript: Promise<void> | null = null;
@@ -105,13 +106,12 @@ export function PlanClient({ userId }: { userId: string }) {
   const { t, lang } = useT();
   const client = useQueryClient();
   const billingKey = mineKey(userId, '/workers/me/billing');
-  // Cached for 3 minutes: coming back to this page within that time shows it instantly with no API
-  // call. A payment, or any change the worker makes, refreshes it straight away.
-  const billing = useQuery({ queryKey: billingKey, queryFn: ({ signal }) => api<Billing>('/workers/me/billing', { signal }), staleTime: PLAN_CACHE_MS });
+  // No cache: every visit shows the skeleton, then fresh numbers (free leads, plan, payments).
+  const billing = useQuery({ queryKey: billingKey, queryFn: ({ signal }) => api<Billing>('/workers/me/billing', { signal }), ...NO_CACHE });
   const history = useQuery({
     queryKey: mineKey(userId, '/workers/me/payments'),
     queryFn: ({ signal }) => api<MyPayment[]>('/workers/me/payments', { signal }),
-    staleTime: PLAN_CACHE_MS,
+    ...NO_CACHE,
   });
   const [flow, setFlow] = useState<Flow>({ step: 'idle' });
   const failure = useRef<string | null>(null);
