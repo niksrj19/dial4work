@@ -6,10 +6,9 @@ import { QueryError } from '@/components/ui/QueryError';
 import { useT } from '@/lib/i18n/client';
 import { LIST_CACHE_MS, useMine } from '@/lib/query/mine';
 import type { Page, WorkerLead } from '../types';
+import { LEAD_FILTERS, type LeadFilter } from './leadFilters';
 import { LeadItem } from './LeadItem';
 
-export const LEAD_FILTERS = ['all', 'pending', 'done'] as const;
-export type LeadFilter = (typeof LEAD_FILTERS)[number];
 
 /** The worker's leads, loaded in the browser through React Query (5 minutes, per filter). */
 export function WorkerLeadsClient({ userId, status }: { userId: string; status: LeadFilter }) {

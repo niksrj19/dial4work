@@ -1,5 +1,6 @@
 import { AppShell } from '@/components/layout/AppShell';
-import { LEAD_FILTERS, type LeadFilter, WorkerLeadsClient } from '@/features/worker/WorkerLeadsClient';
+import { LEAD_FILTERS, type LeadFilter } from '@/features/worker/leadFilters';
+import { WorkerLeadsClient } from '@/features/worker/WorkerLeadsClient';
 import { getSession } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
 
