@@ -3,7 +3,7 @@
 import { Badge, Card, EmptyState, Stars } from '@/components/ui';
 import type { DictKey } from '@/lib/i18n/dictionaries';
 import { useT } from '@/lib/i18n/client';
-import { useMine } from '@/lib/query/mine';
+import { LIST_CACHE_MS, useMine } from '@/lib/query/mine';
 import type { ReviewList } from '../types';
 import { ReviewActions } from './ReviewActions';
 
@@ -27,7 +27,7 @@ function ReviewsSkeleton() {
 /** The worker's own ratings and reviews, loaded in the browser through the 30-minute cache. */
 export function MyReviewsClient({ userId }: { userId: string }) {
   const { t } = useT();
-  const q = useMine<ReviewList>(userId, `/workers/${userId}/reviews?limit=50`);
+  const q = useMine<ReviewList>(userId, `/workers/${userId}/reviews?limit=50`, { staleTime: LIST_CACHE_MS });
 
   if (q.isError) {
     return <Card><p className="mb-3">{q.error.message}</p><button className="font-semibold text-brand-700 underline" onClick={() => void q.refetch()}>{t('common.retry')}</button></Card>;

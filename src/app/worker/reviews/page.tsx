@@ -3,7 +3,7 @@ import { MyReviewsClient } from '@/features/worker/MyReviewsClient';
 import { getSession } from '@/lib/api/server';
 import { getT } from '@/lib/i18n/server';
 
-/** Worker "Profile" tab: frame at once, reviews load in the browser (cached 30 min). */
+/** Worker "Profile" tab: frame at once, reviews load in the browser (cached 5 min). */
 export default async function WorkerReviewsPage() {
   const [{ t }, session] = await Promise.all([getT(), getSession()]);
   return (

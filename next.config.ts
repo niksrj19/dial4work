@@ -10,6 +10,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: 'standalone', // small Docker image
   poweredByHeader: false,
+  experimental: {
+    // Going back to a page opened in the last 5 minutes reuses the page frame already in the browser,
+    // with no request to the server. Data still comes from React Query, and any save, login or logout
+    // (router.refresh) clears this, so nothing goes stale after a change.
+    staleTimes: { dynamic: 300, static: 300 },
+  },
   images: {
     // Profile photos come from the Cloudflare R2 public domain.
     remotePatterns: process.env.NEXT_PUBLIC_MEDIA_HOST
