@@ -6,8 +6,10 @@ import { useT } from '@/lib/i18n/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import { mineKey } from '@/lib/query/mine';
-import type { Role } from '@/lib/auth/roles';
+import { isStaff, type Role } from '@/lib/auth/roles';
 import type { Category, Consent, Me, Place, WorkerProfile } from '../types';
+import { LegalLinks } from '../legal/LegalLinks';
+import { DeleteAccountButton } from './DeleteAccount';
 import { AddPhoneCard, AddRoleButton, ConsentToggles, EmailRow, LanguageRow, LogoutButton, TypedPhoneCard } from './AccountActions';
 import { CityCard, MyWorkCard } from './LocationAndWork';
 import { ModeSwitch } from '../mode/ModeSwitch';
@@ -100,6 +102,8 @@ export function AccountClient({ userId, roles, mode }: { userId: string; roles: 
       <ConsentToggles initial={consents} isWorker={isWorker} />
       <AddRoleButton roles={m.roles} hasPhone={m.phoneVerified || !m.phoneVerificationRequired} />
       <LogoutButton />
+      {!isStaff(roles) && <DeleteAccountButton />}
+      <LegalLinks labels={{ privacy: t('legal.privacy'), terms: t('legal.terms'), deleteAccount: t('legal.deleteAccount') }} />
     </div>
   );
 }

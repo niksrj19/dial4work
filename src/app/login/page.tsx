@@ -2,6 +2,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Alert } from '@/components/ui';
 import { GoogleButton } from '@/features/auth/GoogleButton';
 import { LoginForm } from '@/features/auth/LoginForm';
+import { LegalLinks } from '@/features/legal/LegalLinks';
 import { getT } from '@/lib/i18n/server';
 
 export const metadata = { title: 'Login' };
@@ -28,6 +29,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </div>
           </details>
         )}
+        <p className="mt-6 text-center text-xs text-muted">{t('login.agree')}</p>
+        <LegalLinks labels={{ privacy: t('legal.privacy'), terms: t('legal.terms'), deleteAccount: t('legal.deleteAccount') }} />
       </div>
     </AppShell>
   );
