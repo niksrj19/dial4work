@@ -143,6 +143,8 @@ export interface CustomerLead {
   outcome: 'hired' | 'not_hired' | 'not_reached' | null;
   reviewId: string | null;
   stars: number | null;
+  /** This customer already rated the same worker in the last 30 days (from another contact). */
+  workerRatedRecently: boolean;
   canReview: boolean;
 }
 

@@ -47,6 +47,8 @@ export function ContactItem({ lead }: { lead: CustomerLead }) {
           <Badge tone={lead.outcome === 'hired' ? 'success' : 'neutral'}>{t(`outcome.${lead.outcome}`)}</Badge>
           {lead.stars ? (
             <span className="text-sm font-semibold text-amber-700">{t('contacts.rated', { stars: lead.stars })}</span>
+          ) : lead.workerRatedRecently ? (
+            <span className="text-xs text-muted">{t('contacts.ratedWorker')}</span>
           ) : lead.canReview ? (
             <Link href={`/contacts/${lead.id}/rate?name=${encodeURIComponent(lead.workerName ?? '')}`} className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">
               {t('contacts.rateNow')}
