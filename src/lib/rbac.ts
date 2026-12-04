@@ -14,6 +14,7 @@ export interface RouteRule {
 export const ROUTE_RULES: RouteRule[] = [
   { prefix: '/admin', roles: ['ops_admin', 'analyst', 'super_admin'] },
   { prefix: '/worker', roles: ['worker'] },
+  { prefix: '/plan', roles: ['worker'] },
   { prefix: '/contacts', roles: ['customer'] },
   { prefix: '/onboarding', roles: null },
   { prefix: '/account', roles: null },
