@@ -10,11 +10,12 @@ export const metadata = { title: 'Login' };
 const DEV_PHONE_LOGIN = process.env.NEXT_PUBLIC_PHONE_LOGIN === 'true';
 const GOOGLE_READY = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const [{ next }, { t }] = await Promise.all([searchParams, getT()]);
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; ended?: string }> }) {
+  const [{ next, ended }, { t }] = await Promise.all([searchParams, getT()]);
   return (
     <AppShell back="/" nav={false}>
       <div className="mx-auto flex max-w-md flex-col gap-2">
+        {ended === '1' && <Alert tone="info">{t('login.ended')}</Alert>}
         <h1 className="text-2xl font-bold">{t('login.google.title')}</h1>
         <p className="mb-6 text-muted">{t('login.google.subtitle')}</p>
         {GOOGLE_READY ? <GoogleButton next={next} divider={false} /> : <Alert tone="info">{t('login.notConfigured')}</Alert>}

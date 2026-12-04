@@ -6,5 +6,6 @@ export default async function AdminUsersPage() {
   const session = await getSession();
   const canSuspend = !!session?.roles.some((r) => r === 'ops_admin' || r === 'super_admin');
   const canDelete = !!session?.roles.includes('super_admin');
-  return <UsersAdmin canSuspend={canSuspend} canDelete={canDelete} myId={session?.userId ?? ''} />;
+  const canManageAdmins = canDelete; // super admin only (the API checks this too)
+  return <UsersAdmin canSuspend={canSuspend} canDelete={canDelete} canManageAdmins={canManageAdmins} myId={session?.userId ?? ''} />;
 }

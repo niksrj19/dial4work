@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { backendFetch } from '@/lib/api/backend';
 import { ACCESS_COOKIE, REFRESH_COOKIE, TokenPair } from '@/lib/auth/cookies';
 import { endSession, forbiddenOrigin, isSameOrigin, refreshTokens, setSession } from '@/lib/auth/session.server';
+import { SESSION_ENDED_HEADER } from '@/lib/auth/cookies';
 
 /**
  * Backend-for-frontend proxy: /api/bff/<path> → API /<path>.
@@ -56,7 +57,10 @@ async function handle(req: NextRequest, ctx: Ctx) {
     headers: { 'Content-Type': res.headers.get('content-type') ?? 'application/json', 'Cache-Control': 'no-store' },
   });
   if (rotated) setSession(out, rotated);
-  else if (res.status === 401 && refreshToken) endSession(out); // session is over
+  else if (res.status === 401 && refreshToken) {
+    endSession(out); // session is over (e.g. an admin suspended, deleted or changed the roles of this person)
+    out.headers.set(SESSION_ENDED_HEADER, '1');
+  }
   return out;
 }
 
