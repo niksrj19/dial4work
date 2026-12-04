@@ -1,5 +1,6 @@
 'use client';
 
+import { SESSION_ENDED_HEADER } from '../auth/cookies';
 import { ApiError } from './errors';
 
 /** Browser events the data cache (lib/query/QueryProvider) listens to. */
@@ -21,11 +22,24 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
     credentials: 'same-origin',
     cache: 'no-store',
   });
+  if (res.headers.get(SESSION_ENDED_HEADER)) signedOut();
   if (!res.ok) throw await ApiError.from(res);
   // Anything saved → cached personal data (Account, Profile) is refreshed on next view.
   // (Analytics events are not changes.)
   if ((opts.method ?? 'GET') !== 'GET' && !path.startsWith('/events') && typeof window !== 'undefined') window.dispatchEvent(new Event(DATA_CHANGED));
   return (res.status === 204 ? undefined : await res.json()) as T;
+}
+
+/**
+ * The login has ended (an admin suspended, deleted or changed the roles of this person). The BFF has
+ * already cleared the cookies; drop everything cached in this tab and open the sign-in page.
+ */
+let leaving = false;
+function signedOut() {
+  if (typeof window === 'undefined' || leaving) return;
+  leaving = true;
+  window.dispatchEvent(new Event(AUTH_CHANGED));
+  window.location.replace('/login?ended=1');
 }
 
 /** Calls our auth route handlers (/api/auth/...). */

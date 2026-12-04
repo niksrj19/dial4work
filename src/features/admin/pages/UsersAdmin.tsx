@@ -8,6 +8,7 @@ import { ActionButton } from '@/features/admin/AdminButtons';
 import { LoadError, Pager, Refreshing, Skeleton } from '@/features/admin/ListParts';
 import { useApi, useUrlState } from '@/lib/hooks/useApi';
 import { useT } from '@/lib/i18n/client';
+import type { DictKey } from '@/lib/i18n/dictionaries';
 
 interface AdminUser {
   id: string;
@@ -30,7 +31,7 @@ const STAFF = ['ops_admin', 'analyst', 'super_admin'];
 const LIMIT = 25;
 
 /** Users, one page at a time. Search, role and page live in the URL. */
-export function UsersAdmin({ canSuspend, canDelete, myId }: { canSuspend: boolean; canDelete: boolean; myId: string }) {
+export function UsersAdmin({ canSuspend, canDelete, canManageAdmins, myId }: { canSuspend: boolean; canDelete: boolean; canManageAdmins: boolean; myId: string }) {
   const { t } = useT();
   const url = useUrlState();
   const role = ROLES.includes(url.get('role') ?? '') ? url.get('role') : undefined;
@@ -95,6 +96,7 @@ export function UsersAdmin({ canSuspend, canDelete, myId }: { canSuspend: boolea
                       )
                     )}
                     {canDelete && u.id !== myId && !u.roles.some((r) => STAFF.includes(r)) && <DeleteUserButton user={u} onDone={reload} />}
+                    {canManageAdmins && <AdminAccess user={u} isMe={u.id === myId} onDone={reload} />}
                   </Card>
                 </li>
               ))}
@@ -121,5 +123,52 @@ function DeleteUserButton({ user, onDone }: { user: AdminUser; onDone: () => voi
       <Button variant="ghost" className="text-red-700" disabled={del.pending} onClick={() => del.run()}>{t('admin.deleteUser')}</Button>
       {del.error && <span className="max-w-48 text-xs text-red-700">{del.error}</span>}
     </span>
+  );
+}
+
+/** Super admin only: give or remove staff roles. The person is signed out and gets the new access on their next sign-in. */
+function AdminAccess({ user, isMe, onDone }: { user: AdminUser; isMe: boolean; onDone: () => void }) {
+  const { t } = useT();
+  const current = user.roles.filter((r) => STAFF.includes(r));
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>(current);
+  const changed = picked.length !== current.length || picked.some((r) => !current.includes(r));
+  const removingSelf = isMe && !picked.includes('super_admin');
+
+  const save = useAction(async () => {
+    if (!window.confirm(t('admin.accessConfirm', { name: user.name ?? user.phone ?? '' }))) return;
+    await api(`/admin/users/${user.id}/roles`, { method: 'PUT', body: { roles: picked } });
+    setOpen(false);
+    onDone();
+  });
+
+  if (!open) {
+    return (
+      <Button variant="ghost" onClick={() => { setPicked(current); setOpen(true); }}>{t('admin.access')}</Button>
+    );
+  }
+  return (
+    <div className="basis-full rounded-lg border border-line p-3">
+      <p className="mb-2 text-sm font-semibold">{t('admin.access')}</p>
+      <div className="flex flex-col gap-2">
+        {STAFF.map((r) => (
+          <label key={r} className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={picked.includes(r)}
+              onChange={(e) => setPicked((p) => (e.target.checked ? [...p, r] : p.filter((x) => x !== r)))}
+            />
+            <span>{t(`admin.role.${r}` as DictKey)}</span>
+          </label>
+        ))}
+      </div>
+      {removingSelf && <p className="mt-2 text-xs text-red-700">{t('admin.accessSelf')}</p>}
+      {save.error && <p className="mt-2 text-xs text-red-700">{save.error}</p>}
+      <div className="mt-3 flex gap-2">
+        <Button disabled={!changed || removingSelf || save.pending} onClick={() => save.run()}>{t('admin.accessSave')}</Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
+      </div>
+    </div>
   );
 }

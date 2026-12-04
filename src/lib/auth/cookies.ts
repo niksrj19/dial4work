@@ -24,6 +24,9 @@ export function writeSessionCookies(cookies: CookieWriter, tokens: TokenPair, op
   cookies.set(REFRESH_COOKIE, tokens.refreshToken, { ...base(opts.secure), maxAge: opts.refreshTtlSec });
 }
 
+/** Set by the BFF when it had to clear the login cookies; the browser then opens the sign-in page. */
+export const SESSION_ENDED_HEADER = 'x-session-ended';
+
 export function clearSessionCookies(cookies: CookieWriter) {
   cookies.delete(ACCESS_COOKIE);
   cookies.delete(REFRESH_COOKIE);
