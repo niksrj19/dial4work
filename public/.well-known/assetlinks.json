@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.dial4work.app",
+        "sha256_cert_fingerprints": ["98:FC:60:F0:29:DD:17:9C:3C:6D:99:79:CC:B0:D0:9A:7C:32:71:0A:FB:E6:C3:D8:82:A8:47:47:A9:F8:F8:39"]
+      }
+    }]
