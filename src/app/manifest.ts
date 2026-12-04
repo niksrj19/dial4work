@@ -11,6 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',
+    display_override: ['standalone'],
+    dir: 'ltr',
+    // Opening a dial4work link reuses the open app window instead of starting a second copy.
+    launch_handler: { client_mode: ['navigate-existing', 'auto'] },
     orientation: 'portrait',
     background_color: '#f7f5f0',
     theme_color: '#c2410c',
