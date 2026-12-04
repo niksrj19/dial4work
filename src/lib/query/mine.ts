@@ -12,9 +12,17 @@ import { api } from '../api/client';
 export const mineKey = (userId: string, ...parts: (string | number)[]) => ['mine', userId, ...parts] as const;
 
 /** GET a personal API path through the cache. */
-export function useMine<T>(userId: string, path: string, opts: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: mineKey(userId, path), queryFn: ({ signal }) => api<T>(path, { signal }), enabled: opts.enabled ?? true });
+export function useMine<T>(userId: string, path: string, opts: { enabled?: boolean; staleTime?: number } = {}) {
+  return useQuery({
+    queryKey: mineKey(userId, path),
+    queryFn: ({ signal }) => api<T>(path, { signal }),
+    enabled: opts.enabled ?? true,
+    ...(opts.staleTime !== undefined && { staleTime: opts.staleTime, gcTime: Math.max(opts.staleTime, 30 * 60_000) }),
+  });
 }
+
+/** Lists that change as customers call (leads, contacts, worker home): kept 5 minutes, refreshed by any change the person makes. */
+export const LIST_CACHE_MS = 5 * 60_000;
 
 /** GET a public API path (states, categories) through the cache. */
 export function usePublic<T>(path: string, opts: { enabled?: boolean; staleTime?: number } = {}) {
