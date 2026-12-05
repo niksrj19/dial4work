@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Alert, ButtonLink, Card, Spinner } from '@/components/ui';
+import { Alert, ButtonLink, Card, SectionTitle, Spinner } from '@/components/ui';
 import { QueryError } from '@/components/ui/QueryError';
 import { FEATURES } from '@/lib/features';
 import { useT } from '@/lib/i18n/client';
@@ -34,6 +34,7 @@ export function WorkerHomeClient({ userId }: { userId: string }) {
     );
   }
   const [m, p, s, b] = [me.data, profile.data, stats.data, billing.data];
+  const freeAll = b.freeTotal + b.bonusLeads;
   const date = (iso: string) => new Date(iso).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
 
   return (
@@ -41,8 +42,8 @@ export function WorkerHomeClient({ userId }: { userId: string }) {
       <div className="mb-4">
         <ModeSwitch roles={m.roles} current="worker" />
       </div>
-      <p className="text-sm text-muted">{t('wh.hello')}</p>
-      <h1 className="mb-4 text-2xl font-bold">{m.name}</h1>
+      <p className="text-[13px] text-muted">{t('wh.hello')}</p>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">{m.name}</h1>
 
       {!p.isListed ? (
         <div className="mb-4 flex flex-col gap-3">
@@ -60,32 +61,39 @@ export function WorkerHomeClient({ userId }: { userId: string }) {
       {b.paymentsEnabled && p.isListed && (
         <Link
           href="/plan"
-          className={`mb-5 flex items-center justify-between gap-3 rounded-2xl border p-4 font-semibold ${
-            !b.hasAccess ? 'border-red-200 bg-red-50 text-red-800' : !b.activePlan && b.freeLeft <= 10 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-stone-200 bg-white'
+          className={`mb-5 flex items-center gap-3 rounded-[14px] border p-4 ${
+            !b.hasAccess ? 'border-red-200 bg-red-50 text-red-800' : !b.activePlan && b.freeLeft <= 10 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-line bg-white'
           }`}
         >
-          <span>
-            {!b.hasAccess
-              ? t('wh.hiddenNoPlan')
-              : b.activePlan
-                ? t('wh.planActive', { date: date(b.paidUntil ?? b.activePlan.endsAt) })
-                : t('wh.freeLeft', { n: b.freeLeft })}
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">
+              {!b.hasAccess
+                ? t('wh.hiddenNoPlan')
+                : b.activePlan
+                  ? t('wh.planActive', { date: date(b.paidUntil ?? b.activePlan.endsAt) })
+                  : t('wh.freeLeft', { n: b.freeLeft })}
+            </span>
+            {b.hasAccess && !b.activePlan && freeAll > 0 && (
+              <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={freeAll} aria-valuenow={b.freeLeft} aria-label={t('wh.freeLeft', { n: b.freeLeft })}>
+                <span className="block h-full rounded-full bg-brand-600" style={{ width: `${Math.round((b.freeLeft / freeAll) * 100)}%` }} />
+              </span>
+            )}
           </span>
-          <span className="shrink-0 text-sm text-brand-700">{t('wh.seePlan')} →</span>
+          <span className="shrink-0 text-sm font-semibold text-brand-600">{t('wh.seePlan')} →</span>
         </Link>
       )}
 
       <section aria-labelledby="week" className="mb-6">
-        <h2 id="week" className="mb-2 font-semibold">{t('wh.thisWeek')}</h2>
+        <SectionTitle id="week">{t('wh.thisWeek')}</SectionTitle>
         <dl className="grid grid-cols-3 gap-2">
           {[
             [s.profileViews, t('wh.views')],
             [s.reveals, t('wh.reveals')],
             [s.jobs, t('wh.jobs')],
           ].map(([n, label]) => (
-            <Card key={String(label)} className="flex flex-col items-center gap-1 p-3 text-center">
-              <dd className="text-2xl font-bold">{n}</dd>
+            <Card key={String(label)} className="flex flex-col-reverse gap-0.5 p-3">
               <dt className="text-xs text-muted">{label}</dt>
+              <dd className="text-2xl font-bold tracking-tight">{n}</dd>
             </Card>
           ))}
         </dl>
@@ -93,12 +101,12 @@ export function WorkerHomeClient({ userId }: { userId: string }) {
 
       {pending.data.items.length > 0 && (
         <section aria-labelledby="confirm" className="mb-6 flex flex-col gap-3">
-          <h2 id="confirm" className="font-semibold">{t('wh.confirm')}</h2>
+          <SectionTitle id="confirm" className="mb-0">{t('wh.confirm')}</SectionTitle>
           {pending.data.items.map((l) => <LeadItem key={l.id} lead={l} />)}
         </section>
       )}
 
-      <Link href="/worker/invite" className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50 p-4 font-semibold text-brand-700">
+      <Link href="/worker/invite" className="flex items-center justify-between rounded-[14px] border border-brand-200 bg-brand-50 p-4 font-semibold text-brand-700">
         {t('wh.invite')} <span aria-hidden>→</span>
       </Link>
     </>

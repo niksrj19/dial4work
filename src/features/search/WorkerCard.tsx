@@ -12,7 +12,7 @@ export function WorkerCard({ w, href, lang, t }: { w: SearchItem; href: string; 
         <Avatar name={w.name} src={w.photoUrl} size={56} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-bold">{w.name}</p>
-          <p className="text-sm text-stone-700">
+          <p className="text-sm text-slate-700">
             <Stars value={w.avgRating} /> <span className="text-muted">({w.reviewCount}) · {t('search.jobs', { n: w.verifiedJobs })}</span>
           </p>
           <p className="truncate text-xs text-muted">

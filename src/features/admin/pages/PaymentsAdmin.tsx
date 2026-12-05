@@ -162,14 +162,14 @@ function PaymentDetail({ id, canAct, onChanged }: { id: string; canAct: boolean;
   });
 
   if (error) return <Alert>{error}</Alert>;
-  if (!data) return <div className="h-16 animate-pulse rounded bg-stone-100" />;
+  if (!data) return <div className="h-16 animate-pulse rounded bg-slate-100" />;
   const p = data.payment;
   const st = p.status;
   const canRecheck = ['created', 'review', 'failed', 'expired', 'refund_pending'].includes(st);
   const canRefund = (st === 'paid' || st === 'review') && !!p.razorpay_payment_id;
 
   return (
-    <div className="flex flex-col gap-3 border-t border-stone-100 pt-3 text-sm">
+    <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 text-sm">
       <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
         <Info k="Razorpay payment" v={p.razorpay_payment_id} />
         <Info k="Checks with Razorpay" v={`${p.check_attempts} of 3`} />
@@ -177,7 +177,7 @@ function PaymentDetail({ id, canAct, onChanged }: { id: string; canAct: boolean;
         <Info k="Paid at" v={p.paid_at ? when(String(p.paid_at)) : null} />
         {p.refund_id ? <Info k="Refund" v={`${p.refund_id} · ${p.refund_reason ?? ''}`} /> : null}
       </dl>
-      <ol className="flex flex-col gap-1 rounded-xl bg-stone-50 p-3 text-xs">
+      <ol className="flex flex-col gap-1 rounded-xl bg-slate-50 p-3 text-xs">
         {data.events.map((e, i) => (
           <li key={i}>
             <span className="text-muted">{when(e.createdAt)}</span> <b>{e.type}</b> <span className="text-muted">via {e.source}</span>

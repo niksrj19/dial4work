@@ -21,7 +21,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       className="m-0 mt-auto max-h-[92dvh] w-full max-w-none rounded-t-3xl bg-white p-0 backdrop:bg-black/45 sm:mx-auto sm:mb-auto sm:max-w-md sm:rounded-3xl"
     >
       <div className="flex flex-col gap-4 p-5 pb-8">
-        <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-stone-300 sm:hidden" />
+        <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
         {children}
       </div>
     </dialog>

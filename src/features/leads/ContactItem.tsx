@@ -28,7 +28,7 @@ export function ContactItem({ lead }: { lead: CustomerLead }) {
           <p className="text-sm text-muted">{pick(lang, lead, 'skill')} · {date}</p>
         </div>
         {lead.workerPhone && (
-          <a href={`tel:${lead.workerPhone}`} className="rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold">{t('worker.call')}</a>
+          <a href={`tel:${lead.workerPhone}`} className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">{t('worker.call')}</a>
         )}
       </div>
 

@@ -227,7 +227,7 @@ export function PlanClient({ userId }: { userId: string }) {
               <span className="text-4xl font-bold">{b.freeLeft}</span>
               <span className="text-sm text-muted">{t('plan.freeLeft')}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={b.freeLeft}>
+            <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={allowance} aria-valuenow={b.freeLeft}>
               <div className={`h-full rounded-full ${b.freeLeft <= 10 ? 'bg-amber-500' : 'bg-brand-600'}`} style={{ width: `${allowance ? (b.freeLeft / allowance) * 100 : 0}%` }} />
             </div>
             <p className="text-sm text-muted">
@@ -266,7 +266,7 @@ export function PlanClient({ userId }: { userId: string }) {
       <section aria-labelledby="history" className="flex flex-col gap-2">
         <h2 id="history" className="font-semibold">{t('plan.history')}</h2>
         {!history.data ? (
-          <div className="h-16 animate-pulse rounded-2xl bg-stone-100" />
+          <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
         ) : history.data.length === 0 ? (
           <p className="text-sm text-muted">{t('plan.noHistory')}</p>
         ) : (
@@ -297,8 +297,8 @@ export function PlanClient({ userId }: { userId: string }) {
 function PlanSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading">
-      <Card className="h-32 animate-pulse"><div className="h-8 w-1/3 rounded bg-stone-200" /><div className="mt-4 h-2 rounded bg-stone-100" /></Card>
-      {[0, 1].map((i) => <Card key={i} className="h-20 animate-pulse"><div className="h-4 w-1/2 rounded bg-stone-200" /></Card>)}
+      <Card className="h-32 animate-pulse"><div className="h-8 w-1/3 rounded bg-slate-200" /><div className="mt-4 h-2 rounded bg-slate-100" /></Card>
+      {[0, 1].map((i) => <Card key={i} className="h-20 animate-pulse"><div className="h-4 w-1/2 rounded bg-slate-200" /></Card>)}
     </div>
   );
 }

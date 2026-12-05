@@ -80,7 +80,7 @@ function AllServicesList({ where, onClose, onPick }: { where: string; onClose: (
     <>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">{t('home.allTitle')}</h2>
-        <button type="button" onClick={onClose} aria-label={t('common.close')} className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none text-muted hover:bg-stone-100">
+        <button type="button" onClick={onClose} aria-label={t('common.close')} className="-mr-2 flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none text-muted hover:bg-slate-100">
           ×
         </button>
       </div>
@@ -98,7 +98,7 @@ function AllServicesList({ where, onClose, onPick }: { where: string; onClose: (
         </button>
       ) : !categories.data ? (
         <div className="flex flex-wrap gap-1.5" aria-busy="true">
-          {Array.from({ length: 14 }, (_, i) => <span key={i} className="h-9 animate-pulse rounded-full bg-stone-100" style={{ width: `${70 + ((i * 37) % 60)}px` }} />)}
+          {Array.from({ length: 14 }, (_, i) => <span key={i} className="h-9 animate-pulse rounded-full bg-slate-100" style={{ width: `${70 + ((i * 37) % 60)}px` }} />)}
         </div>
       ) : groups.length === 0 ? (
         <p className="text-sm text-muted">{t('onb.noSkillMatch')}</p>

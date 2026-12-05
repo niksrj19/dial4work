@@ -11,13 +11,13 @@ function ReviewsSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
       <Card className="mb-2 flex h-[132px] animate-pulse items-center gap-5">
-        <span className="h-16 w-24 rounded bg-stone-200" />
-        <span className="flex flex-1 flex-col gap-2">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-2 rounded-full bg-stone-100" />)}</span>
+        <span className="h-16 w-24 rounded bg-slate-200" />
+        <span className="flex flex-1 flex-col gap-2">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="h-2 rounded-full bg-slate-100" />)}</span>
       </Card>
       {[0, 1, 2].map((i) => (
         <Card key={i} className="flex h-28 animate-pulse flex-col gap-2">
-          <span className="h-4 w-1/3 rounded bg-stone-200" />
-          <span className="h-3 w-2/3 rounded bg-stone-100" />
+          <span className="h-4 w-1/3 rounded bg-slate-200" />
+          <span className="h-3 w-2/3 rounded bg-slate-100" />
         </Card>
       ))}
     </div>
@@ -48,7 +48,7 @@ export function MyReviewsClient({ userId }: { userId: string }) {
           {bars.map((b) => (
             <li key={b.n} className="flex items-center gap-2 text-xs text-muted">
               <span className="w-3">{b.n}</span>
-              <span className="h-2 flex-1 rounded-full bg-stone-100">
+              <span className="h-2 flex-1 rounded-full bg-slate-100">
                 <span className="block h-2 rounded-full bg-brand-600" style={{ width: `${s.total ? (b.count / s.total) * 100 : 0}%` }} />
               </span>
               <span className="w-6 text-right">{b.count}</span>
@@ -71,7 +71,7 @@ export function MyReviewsClient({ userId }: { userId: string }) {
                 {r.isVerified && <span><Badge tone="success">✔ {t('worker.verified')}</Badge></span>}
                 {r.tags.length > 0 && <p className="text-sm text-muted">{r.tags.map((tag) => t(`tag.${tag}` as DictKey)).join(' · ')}</p>}
                 {r.comment && <p>{r.comment}</p>}
-                {r.workerReply && <p className="rounded-xl bg-stone-100 p-3 text-sm"><b>{t('reviews.yourReply')}:</b> {r.workerReply}</p>}
+                {r.workerReply && <p className="rounded-xl bg-slate-100 p-3 text-sm"><b>{t('reviews.yourReply')}:</b> {r.workerReply}</p>}
                 <ReviewActions reviewId={r.id} hasReply={!!r.workerReply} />
               </Card>
             </li>

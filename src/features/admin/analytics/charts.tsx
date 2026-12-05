@@ -38,7 +38,7 @@ export function ColumnChart({
       <div
         role="img"
         aria-label={`${label}: ${data.map((d) => `${d.label} ${d.y}`).join(', ')}`}
-        className="flex items-end border-b border-stone-300"
+        className="flex items-end border-b border-slate-300"
         style={{ height, gap: 2 }}
         onMouseLeave={() => setActive(null)}
       >
@@ -79,7 +79,7 @@ export function ColumnChart({
 export function Meter({ value, max, tone = 'brand' }: { value: number; max: number; tone?: 'brand' | 'blue' }) {
   const w = max > 0 ? Math.max((value / max) * 100, value > 0 ? 3 : 0) : 0;
   return (
-    <span aria-hidden className="block h-1.5 w-full rounded-full bg-stone-100">
+    <span aria-hidden className="block h-1.5 w-full rounded-full bg-slate-100">
       <span className="block h-1.5 rounded-full" style={{ width: `${w}%`, background: tone === 'brand' ? 'var(--color-brand-600)' : 'var(--color-series-calls)' }} />
     </span>
   );

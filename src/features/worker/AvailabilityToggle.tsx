@@ -31,7 +31,7 @@ export function AvailabilityToggle({ initial }: { initial: boolean }) {
       aria-checked={on}
       disabled={busy}
       onClick={toggle}
-      className={cx('flex w-full items-center justify-between rounded-2xl px-5 py-5 text-left text-white transition', on ? 'bg-green-700' : 'bg-stone-600')}
+      className={cx('flex w-full items-center justify-between rounded-2xl px-5 py-5 text-left text-white transition', on ? 'bg-green-700' : 'bg-slate-600')}
     >
       <span className="flex flex-col">
         <span className="text-xl font-bold">{on ? t('wh.available') : t('wh.unavailable')}</span>

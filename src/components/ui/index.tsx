@@ -7,9 +7,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-stone-400',
-  secondary: 'bg-white text-ink border border-stone-300 hover:bg-stone-50 disabled:text-stone-400',
-  ghost: 'bg-transparent text-muted hover:bg-stone-100',
+  primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-400',
+  secondary: 'bg-white text-ink border border-slate-300 hover:bg-slate-50 disabled:text-slate-400',
+  ghost: 'bg-transparent text-muted hover:bg-slate-100',
   danger: 'bg-red-700 text-white hover:bg-red-800',
   success: 'bg-green-700 text-white hover:bg-green-800',
 };
@@ -45,9 +45,18 @@ export function ButtonLink({ href, variant = 'primary', full, size = 'md', class
 
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cx('rounded-2xl border border-line bg-white p-4', className)} {...props}>
+    <div className={cx('rounded-[14px] border border-line bg-white p-4', className)} {...props}>
       {children}
     </div>
+  );
+}
+
+/** Small grey uppercase label above a group ("WORK", "REVIEWS", "THIS WEEK"). */
+export function SectionTitle({ id, children, className }: { id?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <h2 id={id} className={cx('mb-2 text-[13px] font-semibold uppercase tracking-[0.04em] text-muted', className)}>
+      {children}
+    </h2>
   );
 }
 
@@ -62,7 +71,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   );
 }
 
-const inputBase = 'h-13 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base font-normal outline-none focus:border-brand-600';
+const inputBase = 'h-13 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base font-normal outline-none focus:border-brand-600';
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...props }, ref) {
   return <input ref={ref} className={cx(inputBase, className)} {...props} />;
@@ -73,12 +82,12 @@ export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<H
 });
 
 export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={cx('w-full rounded-xl border border-stone-300 bg-white p-3 text-base outline-none focus:border-brand-600', props.className)} />;
+  return <textarea {...props} className={cx('w-full rounded-xl border border-slate-300 bg-white p-3 text-base outline-none focus:border-brand-600', props.className)} />;
 }
 
 export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'brand' | 'success' | 'warning'; children: React.ReactNode }) {
   const tones = {
-    neutral: 'bg-stone-100 text-stone-700',
+    neutral: 'bg-slate-100 text-slate-700',
     brand: 'bg-brand-100 text-brand-700',
     success: 'bg-green-100 text-green-800',
     warning: 'bg-amber-100 text-amber-900',
@@ -91,7 +100,7 @@ export function Chip({ active, children, ...props }: React.ButtonHTMLAttributes<
     <button
       type="button"
       aria-pressed={active}
-      className={cx('h-10 rounded-full border px-4 text-sm', active ? 'border-brand-600 bg-brand-50 font-semibold text-brand-700' : 'border-stone-300 bg-white text-ink')}
+      className={cx('h-10 rounded-full border px-4 text-sm font-medium', active ? 'border-brand-600 bg-brand-50 font-semibold text-brand-700' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400')}
       {...props}
     >
       {children}
@@ -101,8 +110,8 @@ export function Chip({ active, children, ...props }: React.ButtonHTMLAttributes<
 
 export function Stars({ value, size = 'sm' }: { value: number; size?: 'sm' | 'lg' }) {
   return (
-    <span className={cx('font-bold text-amber-700', size === 'lg' ? 'text-2xl' : 'text-sm')} aria-label={`${value} out of 5`}>
-      ★ {value ? value.toFixed(1) : '—'}
+    <span className={cx('font-bold text-ink', size === 'lg' ? 'text-2xl' : 'text-sm')} aria-label={`${value} out of 5`}>
+      {value ? value.toFixed(1) : '—'} <span className="text-amber-500">★</span>
     </span>
   );
 }
@@ -118,7 +127,7 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'info' | 
 
 export function EmptyState({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-10 text-center text-muted">
+    <div className="flex flex-col items-center gap-4 rounded-[14px] border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-muted">
       <p>{title}</p>
       {action}
     </div>
@@ -131,7 +140,7 @@ export function Avatar({ name, src, size = 48 }: { name?: string | null; src?: s
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   ) : (
-    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-full bg-stone-200 font-bold text-stone-700" style={{ width: size, height: size, fontSize: size / 2.6 }}>
+    <span aria-hidden className="flex shrink-0 items-center justify-center rounded-2xl bg-slate-200 font-bold text-slate-600" style={{ width: size, height: size, fontSize: size / 2.6 }}>
       {initial}
     </span>
   );
