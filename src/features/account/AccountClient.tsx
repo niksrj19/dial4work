@@ -20,11 +20,11 @@ function AccountSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading">
       <Card className="flex animate-pulse items-center gap-4">
-        <span className="h-14 w-14 rounded-full bg-stone-200" />
-        <span className="flex flex-1 flex-col gap-2"><span className="h-4 w-1/2 rounded bg-stone-200" /><span className="h-3 w-2/3 rounded bg-stone-100" /></span>
+        <span className="h-14 w-14 rounded-full bg-slate-200" />
+        <span className="flex flex-1 flex-col gap-2"><span className="h-4 w-1/2 rounded bg-slate-200" /><span className="h-3 w-2/3 rounded bg-slate-100" /></span>
       </Card>
       {[120, 90, 140, 70].map((h, i) => (
-        <Card key={i} className="animate-pulse" style={{ height: h }}><span className="block h-4 w-1/3 rounded bg-stone-200" /></Card>
+        <Card key={i} className="animate-pulse" style={{ height: h }}><span className="block h-4 w-1/3 rounded bg-slate-200" /></Card>
       ))}
     </div>
   );

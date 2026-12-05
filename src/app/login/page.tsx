@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {GOOGLE_READY ? <GoogleButton next={next} divider={false} /> : <Alert tone="info">{t('login.notConfigured')}</Alert>}
 
         {DEV_PHONE_LOGIN && (
-          <details className="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-4">
+          <details className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-4">
             <summary className="cursor-pointer text-sm font-semibold text-muted">{t('login.devPhone')}</summary>
             <div className="mt-4">
               <LoginForm next={next} />

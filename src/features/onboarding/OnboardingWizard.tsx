@@ -103,7 +103,7 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
       </div>
       <div className="grid grid-cols-5 gap-1.5" aria-hidden>
         {Array.from({ length: TOTAL }, (_, i) => (
-          <div key={i} className={cx('h-1.5 rounded-full', i < step ? 'bg-brand-600' : 'bg-stone-200')} />
+          <div key={i} className={cx('h-1.5 rounded-full', i < step ? 'bg-brand-600' : 'bg-slate-200')} />
         ))}
       </div>
     </div>
@@ -189,7 +189,7 @@ export function OnboardingWizard(props: { me: Me; profile: WorkerProfile; catego
           {BANDS.map((b) => (
             <button key={b} type="button" aria-pressed={band === b} onClick={() => setBand(b)} className={cx('flex h-16 items-center justify-between rounded-2xl border bg-white px-5 text-left text-lg font-semibold', band === b ? 'border-2 border-brand-600 bg-brand-50' : 'border-line')}>
               {t(`exp.${b}` as DictKey)}
-              <span className={cx('h-6 w-6 rounded-full border-2', band === b ? 'border-[7px] border-brand-600' : 'border-stone-400')} />
+              <span className={cx('h-6 w-6 rounded-full border-2', band === b ? 'border-[7px] border-brand-600' : 'border-slate-400')} />
             </button>
           ))}
           {save.error && <Alert>{save.error}</Alert>}

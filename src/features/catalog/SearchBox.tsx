@@ -44,7 +44,7 @@ export function SearchBox() {
       }}
       className="relative"
     >
-      <label className="flex h-14 items-center gap-3 rounded-2xl border border-stone-300 bg-white px-4 focus-within:border-brand-600">
+      <label className="flex h-[52px] items-center gap-3 rounded-xl border-[1.5px] border-slate-300 bg-white px-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] focus-within:border-brand-600">
         <SearchIcon className="h-5 w-5 text-muted" />
         <span className="sr-only">{t('home.searchPlaceholder')}</span>
         <input
@@ -59,7 +59,7 @@ export function SearchBox() {
         />
       </label>
       {items.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-16 z-10 overflow-hidden rounded-2xl border border-line bg-white shadow-lg">
+        <ul id={listId} role="listbox" className="absolute inset-x-0 top-[60px] z-10 overflow-hidden rounded-xl border border-line bg-white shadow-lg">
           {items.map((s) => (
             <li key={s.skillId} role="option" aria-selected={false}>
               <button type="button" onClick={() => go(s.skillId)} className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-brand-50">

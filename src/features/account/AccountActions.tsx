@@ -142,7 +142,7 @@ function EditableEmailRow({ initial }: { initial: string | null }) {
             autoComplete="email"
             inputMode="email"
             placeholder="name@gmail.com"
-            className="h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base outline-none focus:border-brand-600"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base outline-none focus:border-brand-600"
           />
         </label>
         {save.error && <Alert>{save.error}</Alert>}
@@ -199,7 +199,7 @@ export function TypedPhoneCard({ isWorker, initial }: { isWorker: boolean; initi
 export function PhoneInput({ value, onChange }: { value: string; onChange: (digits: string) => void }) {
   const { t } = useT();
   return (
-    <div className="flex h-14 items-center gap-3 rounded-xl border border-stone-300 bg-white px-4 focus-within:border-brand-600">
+    <div className="flex h-14 items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 focus-within:border-brand-600">
       <span className="font-semibold text-muted">+91</span>
       <input
         value={value}

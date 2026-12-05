@@ -323,7 +323,7 @@ export function Dashboard({ data, ctx }: { data: Data; ctx: Ctx }) {
               [summary.supply.available, t('an.availableNow')],
               [summary.supply.noCallsInPeriod, t('an.noCalls')],
             ].map(([v, label]) => (
-              <div key={String(label)} className="rounded-xl bg-stone-50 p-3">
+              <div key={String(label)} className="rounded-xl bg-slate-50 p-3">
                 <dd className="text-2xl font-bold tabular-nums">{num(v as number)}</dd>
                 <dt className="text-xs text-muted">{label}</dt>
               </div>

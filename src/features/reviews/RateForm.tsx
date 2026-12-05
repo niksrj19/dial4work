@@ -37,7 +37,7 @@ export function RateForm({ leadId }: { leadId: string }) {
             aria-checked={stars === n}
             aria-label={`${n}`}
             onClick={() => setStars(n)}
-            className={cx('h-14 w-14 text-4xl leading-none', n <= stars ? 'text-amber-500' : 'text-stone-300')}
+            className={cx('h-14 w-14 text-4xl leading-none', n <= stars ? 'text-amber-500' : 'text-slate-300')}
           >
             ★
           </button>

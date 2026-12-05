@@ -35,7 +35,7 @@ export function SkillPicker({ categories, value, onChange }: { categories: Categ
   return (
     <div className="flex flex-col gap-3">
       {/* Picked work, removable */}
-      <div className="rounded-2xl border border-dashed border-stone-300 bg-white/60 p-3" aria-live="polite">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-3" aria-live="polite">
         <div className="mb-2 flex items-center justify-between text-xs text-muted">
           <span>{t('onb.yourWork')}</span>
           <span className="font-semibold">{t('onb.countOf', { n: value.length, max: MAX_SKILLS })}</span>
@@ -95,7 +95,7 @@ export function SkillPicker({ categories, value, onChange }: { categories: Categ
                         onClick={() => toggle(s.id)}
                         className={cx(
                           'flex h-9 items-center gap-1 rounded-full border px-3 text-[13px] font-semibold transition-colors disabled:opacity-40',
-                          on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white hover:border-stone-400',
+                          on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white hover:border-slate-400',
                         )}
                       >
                         <span aria-hidden className="text-base leading-none">{on ? '✓' : '+'}</span>

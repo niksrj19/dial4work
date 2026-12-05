@@ -103,7 +103,7 @@ function SearchWords({ skills, onAdd }: { skills: AdminSkill[]; onAdd: (skillId:
       </div>
       <div className="flex flex-wrap gap-2">
         {skill.synonyms.length === 0 ? <span className="text-sm text-muted">None yet.</span> : skill.synonyms.map((w) => (
-          <span key={w} className="rounded-full bg-stone-100 px-3 py-1 text-sm">{w}</span>
+          <span key={w} className="rounded-full bg-slate-100 px-3 py-1 text-sm">{w}</span>
         ))}
       </div>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); add.run(); }}>

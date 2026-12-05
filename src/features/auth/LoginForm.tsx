@@ -48,7 +48,7 @@ export function LoginForm({ next }: { next?: string }) {
     return (
       <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); send.run(); }}>
         <Field label={t('login.phone')}>
-          <div className="flex h-14 items-center gap-3 rounded-xl border border-stone-300 bg-white px-4 focus-within:border-brand-600">
+          <div className="flex h-14 items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 focus-within:border-brand-600">
             <span className="font-semibold text-muted">+91</span>
             <input
               value={phone}

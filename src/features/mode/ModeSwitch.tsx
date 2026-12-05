@@ -40,8 +40,8 @@ export function ModeSwitch({ roles, current }: { roles: Role[]; current: Mode })
       disabled={go.pending}
       onClick={() => go.run(mode)}
       className={cx(
-        'flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors',
-        current === mode ? 'bg-brand-600 text-white' : 'text-muted hover:text-ink',
+        'flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-[13.5px] transition-colors',
+        current === mode ? 'bg-white font-semibold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.12)]' : 'font-medium text-slate-600 hover:text-ink',
       )}
     >
       {icon}
@@ -51,7 +51,7 @@ export function ModeSwitch({ roles, current }: { roles: Role[]; current: Mode })
 
   return (
     <div className="flex flex-col gap-2">
-      <div role="radiogroup" aria-label={t('mode.label')} className="flex gap-1 rounded-full border border-line bg-white p-1">
+      <div role="radiogroup" aria-label={t('mode.label')} className="flex gap-1 rounded-[10px] bg-slate-200 p-1">
         {option('worker', t('mode.work'), <ToolIcon />)}
         {option('customer', t('mode.hire'), <SearchIcon className="h-4 w-4" />)}
       </div>

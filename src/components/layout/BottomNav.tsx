@@ -53,7 +53,7 @@ export function BottomNav({ roles, savedMode }: { roles: Role[] | null; savedMod
             <Link
               href={href}
               aria-current={isActive(href) ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 py-2.5 text-xs ${isActive(href) ? 'font-semibold text-brand-600' : 'text-muted'}`}
+              className={`flex flex-col items-center gap-1 pb-2.5 pt-2 text-[11.5px] ${isActive(href) ? 'font-semibold text-brand-600' : 'font-medium text-slate-500'}`}
             >
               <Icon className="h-6 w-6" />
               {t(label)}
@@ -75,7 +75,7 @@ export function SideLinks({ roles, wide, savedMode }: { roles: Role[] | null; wi
       {itemsFor(roles, mode).map(({ href, label }) => {
         const active = href.split('?')[0] === pathname;
         return (
-          <Link key={href} href={href} className={`rounded-full px-4 py-2 text-sm ${active ? 'bg-brand-600 font-semibold text-white' : 'bg-white text-ink'}`}>
+          <Link key={href} href={href} className={`rounded-lg px-4 py-2 text-sm ${active ? 'bg-brand-600 font-semibold text-white' : 'border border-line bg-white font-medium text-slate-700 hover:bg-slate-50'}`}>
             {t(label)}
           </Link>
         );

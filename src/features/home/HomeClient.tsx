@@ -64,10 +64,10 @@ export function HomeClient({ initialLoc, loggedIn, userId }: { initialLoc: Saved
         <SearchBox />
       </div>
 
-      <section className="mt-6" aria-labelledby="top-services">
+      <section className="mt-5 rounded-[14px] border border-line bg-white p-4" aria-labelledby="top-services">
         {!top.data ? (
           <>
-            <div className="mb-3 h-5 w-48 animate-pulse rounded bg-stone-200" />
+            <div className="mb-3 h-5 w-48 animate-pulse rounded bg-slate-200" />
             {top.isError ? (
               <button type="button" onClick={() => void top.refetch()} className="rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold">{t('common.retry')}</button>
             ) : (
@@ -76,7 +76,7 @@ export function HomeClient({ initialLoc, loggedIn, userId }: { initialLoc: Saved
           </>
         ) : (
           <>
-            <h2 id="top-services" className="mb-3 text-base font-semibold">
+            <h2 id="top-services" className="mb-3 text-[15px] font-semibold">
               {city ? t('home.topIn', { city: pick(lang, city) }) : t('home.chooseService')}
             </h2>
             <Tiles list={top.data.map((s) => ({ id: s.skillId, nameEn: s.nameEn, nameHi: s.nameHi }))} lang={lang} where={where} />

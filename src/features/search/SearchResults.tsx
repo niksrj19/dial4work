@@ -28,10 +28,10 @@ function ResultsSkeleton() {
     <ul className="flex flex-col gap-3" aria-busy="true" aria-label="Loading">
       {Array.from({ length: 5 }, (_, i) => (
         <li key={i} className="flex animate-pulse items-center gap-3 rounded-2xl border border-line bg-white p-3">
-          <span className="h-14 w-14 rounded-full bg-stone-200" />
+          <span className="h-14 w-14 rounded-full bg-slate-200" />
           <span className="flex flex-1 flex-col gap-2">
-            <span className="h-4 w-1/2 rounded bg-stone-200" />
-            <span className="h-3 w-2/3 rounded bg-stone-100" />
+            <span className="h-4 w-1/2 rounded bg-slate-200" />
+            <span className="h-3 w-2/3 rounded bg-slate-100" />
           </span>
         </li>
       ))}

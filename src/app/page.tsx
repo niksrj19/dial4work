@@ -19,13 +19,16 @@ export default async function HomePage() {
     <AppShell>
       <section className="flex flex-col gap-4">
         {session?.roles.includes('worker') && <ModeSwitch roles={session.roles} current="customer" />}
-        <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{t('home.title')}</h1>
+        <div>
+          <h1 className="text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{t('home.title')}</h1>
+          <p className="mt-1 text-sm text-muted">{t('home.subtitle')}</p>
+        </div>
       </section>
 
       <HomeClient initialLoc={initialLoc} loggedIn={!!session} userId={session?.userId ?? ''} />
 
       {!session && (
-        <section className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-brand-50 p-4">
+        <section className="mt-6 flex items-center justify-between gap-4 rounded-[14px] border border-brand-200 bg-brand-50 p-4">
           <p className="font-semibold text-brand-700">{t('home.forWorkers')}</p>
           <Link href="/login?next=/onboarding/role" className="shrink-0 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white">
             {t('home.joinAsWorker')}

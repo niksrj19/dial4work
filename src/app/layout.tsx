@@ -4,6 +4,10 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LangProvider } from '@/lib/i18n/client';
 import { QueryProvider } from '@/lib/query/QueryProvider';
 import { getLang } from '@/lib/i18n/server';
+// Fonts bundled from npm and served from our own site: no request to Google, works offline and at build time.
+// Each file is split by script (unicode-range), so a phone downloads only the Latin or Devanagari part it needs.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-devanagari';
 import './globals.css';
 
 export const metadata: Metadata = {
